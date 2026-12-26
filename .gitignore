@@ -1,0 +1,8 @@
+*.uf2
+*.hex
+*.bin
+__pycache__/
+outils/.sources/
+outils/t
+outils/th
+outils/vis

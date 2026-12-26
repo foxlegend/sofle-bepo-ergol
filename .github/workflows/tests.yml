@@ -1,0 +1,20 @@
+# Rejoue la frappe sur un PC simulé : US International, AZERTY et bépo.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update && sudo apt-get install -y gcc libx11-data xkb-data librsvg2-bin python3-yaml python3-pil
+      - run: ./outils/preparer.sh
+      - run: ./outils/tester.sh
