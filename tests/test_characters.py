@@ -7,9 +7,9 @@ from tools.common.keymap_file import find_key
 from tools.common.paths import ERGOL
 from tools.common.simulator import tap
 
-from .support.computer import FOREIGN_HOSTS, Host, HostLayout
+from .support.computer import Host
 from .support.reference_layouts import STAR, standard_bepo
-from .support.typing_test_case import EVERY_SETTING, FOREIGN_SETTINGS, TypingTestCase, expected_text
+from .support.typing_test_case import EVERY_SETTING, TypingTestCase, expected_text
 from .support.typist import NAVIGATION, NUMBERS, SHIFT, Layout, Typist
 
 # Characters of standard bépo that this keyboard has on another layer: {character: (layer key, layer, keycode)}.
@@ -64,7 +64,7 @@ class CharactersTest(TypingTestCase):
     def test_bepo_characters_on_layers(self):
         """The characters that had no room on the base layer are on the layers."""
         typist = Typist(Layout.BEPO)
-        for host, unicode_input in FOREIGN_SETTINGS:
+        for host, unicode_input in EVERY_SETTING:
             cases = {
                 character: (
                     typist.hold(layer_key, tap(find_key(layer, name))),
@@ -91,7 +91,7 @@ class CharactersTest(TypingTestCase):
 
     def test_what_french_needs(self):
         """French needs no replacement and no Unicode input, except … – — on a Linux set to US International."""
-        for host in FOREIGN_HOSTS:
+        for host in Host:
             for layout in Layout:
                 user = Typist(layout)
                 cases = {
@@ -133,8 +133,6 @@ class AccentsTest(TypingTestCase):
     def test_every_accent(self):
         """Each dead key combines with each letter, stands alone before a space, and doubles."""
         for layout, (host, unicode_input) in itertools.product(Layout, EVERY_SETTING):
-            if (layout, host.layout) == (Layout.BEPO, HostLayout.BEPO):
-                continue  # the computer handles its own dead keys
             typist = Typist(layout)
             cases = self.cases(typist, host, unicode_input)
             self.assertGreater(len(cases), 250)
@@ -142,7 +140,7 @@ class AccentsTest(TypingTestCase):
 
     def test_accent_that_does_not_combine(self):
         """The sign comes first, then the letter: nothing disappears."""
-        for layout, host in itertools.product(Layout, FOREIGN_HOSTS):
+        for layout, host in itertools.product(Layout, Host):
             typist = Typist(layout)
             script = typist.type("dead_circumflex") + typist.type("b")
             self.assert_typed(host, layout, {"^ then b": (script, "^b")})
@@ -158,6 +156,5 @@ class TextTest(TypingTestCase):
             typist = Typist(layout)
             text = "".join(c for c in corpus + PANGRAM if typist.spell(c))
             self.assertGreater(len(text), 7000)
-            hosts = Host if layout == Layout.ERGOL else FOREIGN_HOSTS
-            for host in hosts:
+            for host in Host:
                 self.assert_typed(host, layout, {"text": (typist.type_fast(text), expected_text(text, host))})

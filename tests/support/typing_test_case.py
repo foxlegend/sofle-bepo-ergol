@@ -6,15 +6,14 @@ from functools import cache
 
 from tools.common.simulator import KEYBOARD
 
-from .computer import FOREIGN_HOSTS, Host, System, UnicodeInput
+from .computer import Host, System, UnicodeInput
 from .linux_computer import linux_characters
-from .mac_computer import mac_characters
+from .mac_computer import mac_layout
 from .session import play
-from .windows_computer import is_windows_1252, windows_layout
+from .windows_computer import is_windows_1252, windows_characters
 
 # Every useful pair (computer, way of typing rare characters).
 EVERY_SETTING = [(host, unicode_input) for host in Host for unicode_input in host.unicode_inputs()]
-FOREIGN_SETTINGS = [setting for setting in EVERY_SETTING if setting[0] in FOREIGN_HOSTS]
 
 # Sent instead of a character that the computer can't receive.
 REPLACEMENTS = {
@@ -32,9 +31,11 @@ def _characters_of(host):
     """Lists what a computer can receive without Unicode input."""
     if host.system == System.LINUX:
         return linux_characters(host.layout)
+    if host == Host.MACOS_BEPO:  # the keyboard only relies on what the two versions of bépo 1.1 have in common
+        return mac_layout(host.layout).characters() & windows_characters(host.layout)
     if host.system == System.MACOS:
-        return mac_characters(host.layout)
-    return {key.character for key in windows_layout(host.layout).values() if not key.is_dead}
+        return mac_layout(host.layout).characters()
+    return windows_characters(host.layout)
 
 
 def expected_text(text, host, unicode_input=UnicodeInput.OFF):

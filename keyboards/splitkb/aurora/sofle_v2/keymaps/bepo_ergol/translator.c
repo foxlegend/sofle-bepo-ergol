@@ -308,24 +308,6 @@ static void process_fixed_character(uint16_t keycode, bool pressed) {
     }
 }
 
-/**
- * Handles the case where the computer already uses bépo and the user types bépo: every key can
- * go through, except where this keyboard departs from the standard.
- *
- * @return false when the key was handled here
- */
-static bool process_native_bepo(uint16_t keycode, bool pressed) {
-    const uint8_t     mods     = get_mods() | waiting_mods();
-    const bool        is_altgr = mods & MOD_BIT(KC_RALT);
-    const key_index_t key      = IS_QK_BASIC(keycode) ? key_index(keycode) : NOT_A_CHARACTER_KEY;
-    if (!pressed || !is_altgr || key == NOT_A_CHARACTER_KEY) return true;
-
-    const uint8_t level = mods & MOD_MASK_SHIFT ? LEVEL_ALTGR_SHIFT : LEVEL_ALTGR;
-    if (!layout_departs_from_bepo(key, level)) return true;
-    sender_type(layout_character(LAYOUT_BEPO, key, level), 0, consume_mods().held);
-    return false;
-}
-
 // ---------------------------------------------------------------------------------------------
 // Entry points
 // ---------------------------------------------------------------------------------------------
@@ -380,8 +362,6 @@ bool translator_process_record(uint16_t keycode, keyrecord_t *record) {
         process_fixed_character(keycode, pressed);
         return false;
     }
-    const user_settings_t *settings = user_settings();
-    if (settings->host.layout == HOST_BEPO && settings->layout == LAYOUT_BEPO) return process_native_bepo(keycode, pressed);
     return process_layout_key(keycode, record);
 }
 
@@ -397,7 +377,7 @@ keyboard_status_t translator_status(void) {
     status.layout         = settings->layout;
     status.help_colors    = settings->help_colors;
     status.pinned_sheet   = settings->pinned_sheet;
-    status.caps_lock      = settings->host.layout == HOST_BEPO ? host_keyboard_led_state().caps_lock : state.caps_lock;
+    status.caps_lock      = state.caps_lock;
     status.altgr          = state.altgr_held || (mods & MOD_BIT(KC_RALT));
     status.mods           = mods;
     status.pending_accent = state.star_pending ? DEAD_STAR : state.pending_dead_key;

@@ -3,7 +3,7 @@
 
 from tools.common.simulator import press, release, wait
 
-from .support.computer import FOREIGN_HOSTS, Host
+from .support.computer import Host
 from .support.session import play
 from .support.typing_test_case import TypingTestCase
 from .support.typist import ALTGR, SHIFT, Layout, Typist
@@ -25,7 +25,7 @@ class AutoRepeatTest(TypingTestCase):
     def test_held_character(self):
         """One character for a short press. For a long one, repetition by one side only."""
         user = Typist(Layout.ERGOL)
-        for host in FOREIGN_HOSTS:
+        for host in Host:
             for character in "=-#a5":
                 with self.subTest(host=host.name, character=character):
                     scripts = {
@@ -52,7 +52,7 @@ class AutoRepeatTest(TypingTestCase):
     def test_key_stays_down_when_the_computer_can_repeat(self):
         """A plain letter is left to the computer, which knows the user's favorite speed."""
         user = Typist(Layout.BEPO)
-        for host in FOREIGN_HOSTS:
+        for host in Host:
             held = play(host, Layout.BEPO, {"e": user.press("e") + wait(LONG)})["e"]
             self.assertEqual((held.text, len(held.keys)), ("e", 1))
 
@@ -61,6 +61,6 @@ class AutoRepeatTest(TypingTestCase):
         user = Typist(Layout.BEPO)
         script = user.press(ALTGR) + user.press("o") + wait(700) + user.release(ALTGR)
         script += user.press("e") + wait(LONG) + user.release("e") + user.release("o") + wait(900)
-        for host in FOREIGN_HOSTS:
+        for host in Host:
             text = play(host, Layout.BEPO, {"œ then e": script})["œ then e"].text
             self.assertRegex(text, "^œ{2,8}e$")

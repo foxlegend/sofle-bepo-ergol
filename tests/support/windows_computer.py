@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""A simulated Windows PC. Its layouts come from QMK's lists of their characters."""
+"""A simulated Windows PC. The usual layouts come from QMK's lists of their characters."""
 
 import re
 import unicodedata
@@ -10,19 +10,10 @@ from tools.common.keymap_file import keycode_values
 from tools.common.paths import QMK
 
 from .computer import ALT, CTRL, GUI, RIGHT_ALT, SHIFT, Computer, HostCharacter, HostLayout, UnicodeInput
-from .reference_layouts import standard_bepo
+from .installed_layouts import ergol_driver, windows_11_bepo
 
 # Combining characters of the computer's dead keys. US International uses ' and " as accents.
 _COMBINING = {"^": "\u0302", "'": "\u0301", "`": "\u0300", '"': "\u0308", "¨": "\u0308", "~": "\u0303"}
-
-# Dead keys of standard bépo that Windows also has.
-_BEPO_DEAD_KEYS = {
-    "dead_circumflex": "^",
-    "dead_acute": "'",
-    "dead_grave": "`",
-    "dead_diaeresis": "¨",
-    "dead_tilde": "~",
-}
 
 
 def _parse_header_line(line, places):
@@ -67,27 +58,26 @@ def _read_qmk_header(file_name):
     return layout
 
 
-def read_bepo():
-    """Rebuilds bépo as a layout of the computer."""
-    layout = {}
-    for keycode, levels in standard_bepo().items():
-        for level, character in enumerate(levels):
-            place = keycode, bool(level & 1), bool(level & 2)
-            if character in _BEPO_DEAD_KEYS:
-                layout[place] = HostCharacter(_BEPO_DEAD_KEYS[character], is_dead=True)
-            elif character and len(character) == 1:
-                layout[place] = HostCharacter(character)
-    return layout
+# The layouts that have a driver of their own.
+_INSTALLED = {HostLayout.BEPO: windows_11_bepo, HostLayout.ERGOL: ergol_driver}
 
 
 @cache
+def _usual_layout(layout):
+    """Returns the layout of a Windows PC as it is sold."""
+    return _read_qmk_header({HostLayout.US: "keymap_us_international.h", HostLayout.AZERTY: "keymap_french.h"}[layout])
+
+
 def windows_layout(layout):
     """Returns {(keycode, shift, altgr): HostCharacter} for a layout of Windows."""
-    if layout == HostLayout.US:
-        return _read_qmk_header("keymap_us_international.h")
-    if layout == HostLayout.AZERTY:
-        return _read_qmk_header("keymap_french.h")
-    return read_bepo()
+    return _INSTALLED[layout]().keys if layout in _INSTALLED else _usual_layout(layout)
+
+
+def windows_characters(layout):
+    """Lists what a layout can type. Alt codes come in addition, and do for the usual accents."""
+    if layout in _INSTALLED:
+        return _INSTALLED[layout]().characters()
+    return {key.character for key in _usual_layout(layout).values() if not key.is_dead}
 
 
 def is_windows_1252(character):
@@ -169,16 +159,26 @@ class WindowsComputer(Computer):
     def _type(self, typed):
         """Writes a character, after combining it with a pending accent."""
         accent, self.pending_accent = self.pending_accent, None
-        if accent:
+        if accent and self.host.layout in _INSTALLED:
+            self._apply_driver(accent + typed.character)
+        elif accent:
             self._write(self._combine(accent, typed))
         elif typed.is_dead:
             self.pending_accent = typed.character
         else:
             self._write(typed.character)
 
+    def _apply_driver(self, pair):
+        """Applies an accent of bépo or Ergo-L."""
+        driver = _INSTALLED[self.host.layout]()
+        if pair in driver.chains:
+            self.pending_accent = driver.chains[pair]
+        else:
+            self._write(driver.accents.get(pair, pair))
+
     @staticmethod
     def _combine(accent, typed):
-        """Applies an accent of the computer's layout, as Windows does."""
+        """Applies an accent of the usual layouts."""
         if typed.character == " ":
             return accent
         if accent == "'" and typed.character in "cC":

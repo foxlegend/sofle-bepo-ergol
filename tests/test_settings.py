@@ -12,7 +12,7 @@ from .support.typing_test_case import EVERY_SETTING, TypingTestCase, expected_te
 from .support.typist import ALTGR, CTRL, NAVIGATION, Layout, Typist
 
 SYSTEM_KEYS = ("SET_SYSTEM_WINDOWS", "SET_SYSTEM_LINUX", "SET_SYSTEM_MACOS")
-HOST_KEYS = ("SET_HOST_US", "SET_HOST_FR", "SET_HOST_BEPO")
+HOST_KEYS = ("SET_HOST_US", "SET_HOST_FR", "SET_HOST_BEPO", "SET_HOST_ERGOL")
 LAYOUT_KEYS = ("SET_LAYOUT_BEPO", "SET_LAYOUT_ERGOL")
 
 SAMPLE = "Où ça ? « Œuvre » : [x] {y} @ # € ≤ ₂"

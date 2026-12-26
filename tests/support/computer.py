@@ -26,6 +26,7 @@ class HostLayout(IntEnum):
     US = 0
     AZERTY = 1
     BEPO = 2
+    ERGOL = 3
 
 
 class UnicodeInput(IntEnum):
@@ -42,12 +43,15 @@ class Host(Enum):
     WINDOWS_US = (System.WINDOWS, HostLayout.US)
     WINDOWS_AZERTY = (System.WINDOWS, HostLayout.AZERTY)
     WINDOWS_BEPO = (System.WINDOWS, HostLayout.BEPO)
+    WINDOWS_ERGOL = (System.WINDOWS, HostLayout.ERGOL)
     LINUX_US = (System.LINUX, HostLayout.US)
     LINUX_AZERTY = (System.LINUX, HostLayout.AZERTY)
     LINUX_BEPO = (System.LINUX, HostLayout.BEPO)
+    LINUX_ERGOL = (System.LINUX, HostLayout.ERGOL)
     MACOS_US = (System.MACOS, HostLayout.US)
     MACOS_AZERTY = (System.MACOS, HostLayout.AZERTY)
     MACOS_BEPO = (System.MACOS, HostLayout.BEPO)
+    MACOS_ERGOL = (System.MACOS, HostLayout.ERGOL)
 
     @property
     def system(self):
@@ -72,10 +76,6 @@ class Host(Enum):
             return modifiers, character
         kept = modifiers & ~(CTRL | GUI)  # Ctrl and Command trade places: bits 0 and 4 with bits 3 and 7
         return kept | (modifiers & CTRL) << 3 | (modifiers & GUI) >> 3, character
-
-
-# Computers that need a translation, whatever the user types in.
-FOREIGN_HOSTS = tuple(host for host in Host if host.layout != HostLayout.BEPO)
 
 
 @dataclass(frozen=True)
@@ -103,6 +103,8 @@ class Computer:
         """Takes a USB report into account."""
         if modifiers != self.modifiers:
             self._change_modifiers(modifiers)
+        for keycode in self.keys - set(keys):
+            self._release(keycode)
         for keycode in keys:
             if keycode not in self.keys:
                 self._press(keycode, modifiers)
@@ -114,6 +116,9 @@ class Computer:
     def _press(self, keycode, modifiers):
         """A key went down."""
         raise NotImplementedError
+
+    def _release(self, keycode):
+        """A key went up."""
 
     def start_case(self):
         """Forgets the text and shortcuts, not what is held."""

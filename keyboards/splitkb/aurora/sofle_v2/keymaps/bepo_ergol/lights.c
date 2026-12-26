@@ -62,6 +62,7 @@ static const color_t host_colors[HOST_LAYOUT_COUNT] = {
     [HOST_US]     = {0, 40, 255},
     [HOST_AZERTY] = {130, 130, 130},
     [HOST_BEPO]   = {140, 0, 255},
+    [HOST_ERGOL]  = {255, 0, 90},
 };
 
 static const color_t wave_colors[] = {

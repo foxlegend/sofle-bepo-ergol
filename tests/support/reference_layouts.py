@@ -37,7 +37,7 @@ def keycodes_by_x11_name():
 
 
 @cache
-def _characters_by_keysym():
+def characters_by_keysym():
     """Returns {"eacute": "é"...}."""
     characters = {}
     for line in X11_KEYSYMS.read_text().splitlines():
@@ -64,7 +64,7 @@ def _parse_level(keysym):
         return keysym
     if re.fullmatch(r"U[0-9A-F]{4}", keysym):
         return chr(int(keysym[1:], 16))
-    return _characters_by_keysym()[keysym]
+    return characters_by_keysym().get(keysym)  # None for the few signs outside our 16 bits
 
 
 def _read_layout(name):
@@ -82,6 +82,18 @@ def standard_bepo():
     """Returns bépo as published."""
     layout = _read_layout("bepo")
     assert len(layout) == 49, "X.Org changed its bépo"
+    return layout
+
+
+@cache
+def standard_bepo_1_1():
+    """Returns bépo as standardized in 2019 (NF Z71-300). Its new dead keys have no name in X11."""
+    body = XKB_FRENCH.read_text().split('xkb_symbols "bepo_afnor" {')[1].split("\n};")[0]
+    layout = {}
+    for key, levels in re.findall(r"key <(\w+)>.*?\[([^\[\]]*)\]\s*\}", body):
+        if key in keycodes_by_x11_name():
+            layout[keycodes_by_x11_name()[key]] = [_parse_level(level.strip()) for level in levels.split(",")]
+    assert len(layout) == 49, "X.Org changed its bépo 1.1"
     return layout
 
 

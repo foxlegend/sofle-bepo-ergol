@@ -75,7 +75,8 @@ Hold Backspace, then AltGr. Every choice is saved. The keys below are named afte
 | `)` | `SET_SYSTEM_MACOS` | the computer is a Mac |
 | B | `SET_HOST_US` | the computer uses a US layout (at first start) |
 | É | `SET_HOST_FR` | the computer uses AZERTY |
-| P | `SET_HOST_BEPO` | the computer uses bépo |
+| P | `SET_HOST_BEPO` | the computer has bépo |
+| W | `SET_HOST_ERGOL` | the computer has Ergo-L |
 | O | `SET_UNICODE` | Unicode input: off, codes of the system (`H`) and, on Windows, WinCompose (`W`) |
 | È | `SET_HELP_COLORS` | help colors, or the usual RGB effects |
 | `,` | `SET_PINNED_SHEET` | cheat sheet always on the screens, or on demand |
@@ -103,8 +104,17 @@ They all come with the system. Another variant, such as plain “French” on Li
 - When macOS asks for the type of the keyboard, choose **ANSI**. With another type, `` ` `` and `~` (US), or `<` and `>`
   (AZERTY), come out wrong.
 
-**On Linux**, bépo and Ergo-L are often in the list of layouts already. If you may choose bépo there, do so, and tap P:
-nothing needs translating any more.
+**If the computer has bépo or Ergo-L**, tap P or W on the Settings layer. You may still type in either layout. The
+keyboard expects these versions:
+
+| | bépo (key P) | Ergo-L (key W, left of B) |
+|---|---|---|
+| Windows | version 1.1: “French (Standard, BÉPO)” of Windows 11, or the driver of [bepo.fr](https://bepo.fr) | the driver of [ergol.org](https://ergol.org) |
+| macOS | version 1.1, from bepo.fr | from ergol.org |
+| Linux | “French (BEPO)”, not “AFNOR” | “French (Ergo-L)” |
+
+Bépo 1.0 and 1.1 differ on AltGr, and on one key that matters to programmers: the apostrophe gives ’ in 1.1. The
+keyboard fetches `'` where it is.
 
 ## Lights
 
@@ -125,7 +135,7 @@ After an accent, only the letters that can take it pulse in orange.
 
 The light underneath tells the mode: cyan for Navigation, green for Numbers, orange for AltGr or an accent,
 yellow for Shift, red for Caps Lock, white for Settings. At rest it tells the computer's layout: blue for US,
-white for AZERTY, purple for bépo.
+white for AZERTY, purple for bépo, pink for Ergo-L.
 
 ![Lights in bépo](../../../../../../docs/images/en/lights-bepo.png)
 
@@ -144,7 +154,7 @@ When you hold a layer key, the screens show what each key of that half does. The
 layers, and only if you hesitate for AltGr (0.2 s), Shift and accents (0.35 s). From top to bottom: the five
 columns of letters, the thumb keys, and after ↕ the outer column. Pressed keys are inverted.
 
-The bottom line always shows the computer's layout (US, FR, BP), yours (`b` or `e`), and the modifiers in
+The bottom line always shows the computer's layout (US, FR, BP, EL), yours (`b` or `e`), and the modifiers in
 use. The titles of the sheets are in French, like the layouts: MAJ is Shift, RÉG is Settings.
 
 ## Ergo-L

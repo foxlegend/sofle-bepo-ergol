@@ -13,9 +13,14 @@ from tools.common.keymap_file import keycode_values
 from .computer import ALT, CTRL, GUI, SHIFT, Computer, HostLayout, UnicodeInput
 from .reference_layouts import keycodes_by_x11_name
 
-# The layouts to choose in the settings: "English (US, intl., with dead keys)", "French (alt.)" and
-# "French (BEPO)", as (layout, variant).
-_VARIANTS = {HostLayout.US: ("us", "intl"), HostLayout.AZERTY: ("fr", "oss"), HostLayout.BEPO: ("fr", "bepo")}
+# The layouts to choose in the settings: "English (US, intl., with dead keys)", "French (alt.)",
+# "French (BEPO)" and "French (Ergo-L)", as (layout, variant).
+_VARIANTS = {
+    HostLayout.US: ("us", "intl"),
+    HostLayout.AZERTY: ("fr", "oss"),
+    HostLayout.BEPO: ("fr", "bepo"),
+    HostLayout.ERGOL: ("fr", "ergol"),
+}
 
 _LOCALE = b"en_US.UTF-8"
 
@@ -25,6 +30,7 @@ _OTHER_KEYS = {"KC_NUHS": "BKSL", "KC_ENTER": "RTRN"}
 
 # Values of libxkbcommon.
 _KEY_UP, _KEY_DOWN = 0, 1
+_STAR = 0xFE12  # XK_ISO_Level5_Latch: how X11 calls the ★ of Ergo-L
 _NOTHING, _COMPOSING, _COMPOSED, _CANCELLED = range(4)
 
 
@@ -86,6 +92,19 @@ class _Keyboard:
         """Returns what a key gives under the current modifiers, as a number of X11."""
         return self.library.xkb_state_key_get_one_sym(self.state, self.code(x11_name))
 
+    def symbol_after(self, dead_key, x11_name, shift):
+        """Returns what a key gives right after ★."""
+        for is_down in (True, False):
+            self.move(dead_key, is_down)
+        if shift:
+            self.move("LFSH", True)
+        symbol = self.symbol(x11_name)
+        for is_down in (True, False):
+            self.move(x11_name, is_down)
+        if shift:
+            self.move("LFSH", False)
+        return symbol
+
     def character(self, symbol):
         """Converts a number of X11 to a character. Empty for a dead key or a key such as an arrow."""
         code_point = self.library.xkb_keysym_to_utf32(symbol)
@@ -117,16 +136,25 @@ def _x11_names():
 @cache
 def linux_characters(layout):
     """Lists the characters that a layout can type, alone or with one dead key."""
-    keyboard = _Keyboard(layout)
+    keyboard, names = _Keyboard(layout), keycodes_by_x11_name()
+
     symbols = set()
-    for shift in (False, True):
-        for altgr in (False, True):
-            keyboard.move("LFSH", shift)
-            keyboard.move("RALT", altgr)
-            symbols |= {keyboard.symbol(name) for name in keycodes_by_x11_name()}
-    characters = {keyboard.character(symbol) for symbol in symbols}
-    dead_keys = [symbol for symbol in symbols if 0xFE50 <= symbol <= 0xFE8F]
-    for dead_key in dead_keys:
+    for held in ((), ("LFSH",), ("RALT",), ("LFSH", "RALT")):
+        for modifier in held:
+            keyboard.move(modifier, True)
+        symbols |= {keyboard.symbol(name) for name in names}
+        for modifier in held:
+            keyboard.move(modifier, False)
+
+    # What comes after ★ can be a dead key, but can't follow one.
+    after_star = set()
+    if star := next((name for name in names if keyboard.symbol(name) == _STAR), None):
+        after_star = {keyboard.symbol_after(star, name, shift) for name in names for shift in (False, True)}
+
+    characters = {keyboard.character(symbol) for symbol in symbols | after_star}
+    for dead_key in symbols | after_star:
+        if not 0xFE50 <= dead_key <= 0xFE8F:
+            continue
         for symbol in symbols:
             keyboard.forget_accent()
             keyboard.feed(dead_key)
@@ -156,6 +184,11 @@ class LinuxComputer(Computer):
         name = _x11_names().get(keycode)
         assert name, f"key {keycode} means nothing in a text on Linux"
         symbol = self._keyboard.symbol(name)
+        self._keyboard.move(name, True)
+        if symbol == _STAR:
+            self.pending_accent = "★"  # the library ignores it as an accent: it only opens other levels
+            self._keyboard.feed(symbol)
+            return
         character = "\n" if name == "RTRN" else self._keyboard.character(symbol)
         if self._code is not None:
             self._continue_code(character)
@@ -163,6 +196,10 @@ class LinuxComputer(Computer):
             self._press_shortcut(modifiers, character)
         else:
             self._type(symbol, character)
+
+    def _release(self, keycode):
+        """A key went up."""
+        self._keyboard.move(_x11_names()[keycode], False)
 
     def _press_shortcut(self, modifiers, character):
         """Notes a shortcut, or starts a code."""

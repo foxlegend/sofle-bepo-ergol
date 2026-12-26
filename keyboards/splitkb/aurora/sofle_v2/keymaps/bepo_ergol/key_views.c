@@ -82,6 +82,7 @@ static key_view_t setting_view(uint16_t keycode, const keyboard_status_t *status
         case SET_HOST_US: return SETTING(status->host_layout == HOST_US, u'U');
         case SET_HOST_FR: return SETTING(status->host_layout == HOST_AZERTY, u'F');
         case SET_HOST_BEPO: return SETTING(status->host_layout == HOST_BEPO, u'B');
+        case SET_HOST_ERGOL: return SETTING(status->host_layout == HOST_ERGOL, u'E');
         case SET_LAYOUT_BEPO: return SETTING(status->layout == LAYOUT_BEPO, u'b');
         case SET_LAYOUT_ERGOL: return SETTING(status->layout == LAYOUT_ERGOL, u'e');
         case SET_SYSTEM_WINDOWS: return SETTING(status->host_system == SYSTEM_WINDOWS, u'W');

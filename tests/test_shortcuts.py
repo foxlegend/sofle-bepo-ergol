@@ -6,7 +6,7 @@ import itertools
 from tools.common.keymap_file import find_key
 from tools.common.simulator import KEYBOARD, reports, run, tap
 
-from .support.computer import FOREIGN_HOSTS, Host, HostLayout, System
+from .support.computer import Host, HostLayout, System
 from .support.typing_test_case import TypingTestCase
 from .support.typist import (
     ALT,
@@ -53,16 +53,16 @@ class ShortcutsTest(TypingTestCase):
     def test_accented_letters_have_no_shortcut(self):
         """Ctrl+É would trigger something at random: nothing is sent."""
         user = Typist(Layout.BEPO)
-        for host in FOREIGN_HOSTS:
+        for host in Host:
             self.assert_typed(host, Layout.BEPO, {"Ctrl+É": (self.shortcut(user, [CTRL], "é"), [])})
 
     def test_top_row(self):
         """The number row means digits, except for the signs that have shortcuts: zoom, comment."""
         bepo, ergol = Typist(Layout.BEPO), Typist(Layout.ERGOL)
-        digit_1 = {HostLayout.US: "1", HostLayout.AZERTY: "&"}  # what the key bears on the computer
-        digit_2 = {HostLayout.US: "2", HostLayout.AZERTY: "é"}
-        for host in FOREIGN_HOSTS:
-            slash = (CTRL_BIT, "/") if host.layout == HostLayout.US else (CTRL_BIT | SHIFT_BIT, "/")
+        digit_1 = dict(zip(HostLayout, '1&"1', strict=True))  # what the key bears on the computer
+        digit_2 = dict(zip(HostLayout, "2é«2", strict=True))
+        for host in Host:
+            slash = (CTRL_BIT | SHIFT_BIT if host.layout == HostLayout.AZERTY else CTRL_BIT, "/")
             in_bepo = {
                 'Ctrl+"': (self.shortcut(bepo, [CTRL], '"'), [(CTRL_BIT, digit_1[host.layout])]),
                 'Ctrl+Shift+"': (self.shortcut(bepo, [CTRL, SHIFT], '"'), [(CTRL_BIT, digit_1[host.layout])]),
@@ -136,5 +136,5 @@ class ShortcutsTest(TypingTestCase):
         """Ctrl released before the letter, or on the same hand: still a shortcut."""
         user = Typist(Layout.BEPO)
         rolled = user.press(CTRL) + user.press("c") + user.release(CTRL) + user.release("c")
-        for host in FOREIGN_HOSTS:
+        for host in Host:
             self.assert_typed(host, Layout.BEPO, {"rolled Ctrl+C": (rolled, [(CTRL_BIT, "c")])})

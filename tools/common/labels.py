@@ -58,6 +58,7 @@ _LABELS = {
     "SET_HOST_US": ("PC in\nUS", "PC en\nUS"),
     "SET_HOST_FR": ("PC in\nAZERTY", "PC en\nAZERTY"),
     "SET_HOST_BEPO": ("PC in\nbépo", "PC en\nbépo"),
+    "SET_HOST_ERGOL": ("PC in\nErgo-L", "PC en\nErgo-L"),
     "SET_UNICODE": ("Unicode\ninput", "Saisie\nUnicode"),
     "SET_HELP_COLORS": ("Help\ncolors", "Couleurs\naide"),
     "SET_PINNED_SHEET": ("Pinned\nsheet", "Écran\nfixe"),

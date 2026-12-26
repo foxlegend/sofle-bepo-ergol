@@ -5,7 +5,7 @@ from itertools import pairwise
 
 from tools.common.simulator import KEYBOARD_WITH_HOME_ROW_MODS, wait
 
-from .support.computer import FOREIGN_HOSTS
+from .support.computer import Host
 from .support.typing_test_case import TypingTestCase
 from .support.typist import CTRL, THUMB_SHIFT, Layout, Typist
 
@@ -48,5 +48,5 @@ class HomeRowModsTest(TypingTestCase):
     def check(self, cases):
         """Plays the cases, with a pause after each so that they do not influence one another."""
         spaced = {name: (script + wait(2700), expected) for name, (script, expected) in cases.items()}
-        for host in FOREIGN_HOSTS:
+        for host in Host:
             self.assert_typed(host, Layout.BEPO, spaced, program=KEYBOARD_WITH_HOME_ROW_MODS)

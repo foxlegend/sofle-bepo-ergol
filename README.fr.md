@@ -39,8 +39,8 @@ bas).
 ## Ce qu'il sait faire
 
 - **Tous les caractères** du bépo et d'Ergo-L, accents et touches mortes compris.
-- **Trois systèmes** : Windows, macOS et Linux, chacun en disposition US, en AZERTY, ou en bépo là où il est
-  disponible.
+- **Trois systèmes** : Windows, macOS et Linux, chacun en disposition US, en AZERTY, ou en bépo et Ergo-L là où
+  ils sont installés.
 - **Des couches sous les pouces** : navigation, pavé numérique, symboles, réglages.
 - **Des lumières utiles** : chaque couche a sa couleur, et les touches qui servent s'allument.
 - **Des écrans animés** : aurore, jardin japonais, lucioles, Voie lactée, et un aide-mémoire dès qu'on
@@ -74,7 +74,7 @@ sous la main.
 
 7. Le dire au clavier. Tenir Retour arrière, puis AltGr, et taper :
    - la 4e touche du haut pour Windows, la 5e pour Linux, la 6e pour un Mac ;
-   - puis B pour US, ou É pour AZERTY.
+   - puis B pour US, ou É pour AZERTY. Si bépo ou Ergo-L est installé sur l'ordinateur, taper P ou W à la place.
 
 Pour changer de disposition : tenir Retour arrière, puis AltGr, et taper la 2e touche du haut (bépo) ou
 la 3e (Ergo-L).
@@ -86,8 +86,16 @@ la 3e (Ergo-L).
 - Début, Fin, les sauts de mot et la capture d'écran envoient les raccourcis du Mac.
 - Si macOS demande le type du clavier, choisir **ANSI**. Sinon `<` et `>` (AZERTY), ou `` ` `` et `~` (US), sortent mal.
 
-Sous Linux, bépo et Ergo-L sont souvent déjà dans la liste des dispositions. Si vous pouvez y choisir bépo, faites-le et
-tapez P dans les réglages : il n'y a plus rien à traduire.
+## Si l'ordinateur a déjà bépo ou Ergo-L
+
+Taper P (bépo) ou W (Ergo-L, à gauche de B) dans les réglages. On peut toujours taper dans l'une ou l'autre disposition. Le
+clavier attend ces versions :
+
+| | Bépo | Ergo-L |
+|---|---|---|
+| Windows | version 1.1 : « Français (Standard, BÉPO) » de Windows 11, ou le pilote de [bepo.fr](https://bepo.fr) | le pilote d'[ergol.org](https://ergol.org) |
+| macOS | version 1.1, de bepo.fr | celle d'ergol.org |
+| Linux | « French (BEPO) », et non « AFNOR » | « French (Ergo-L) » |
 
 ## Les signes rares
 

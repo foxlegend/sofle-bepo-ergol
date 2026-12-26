@@ -161,6 +161,7 @@ export const ENGLISH = {
             SET_HOST_US: "The PC uses a US layout",
             SET_HOST_FR: "The PC uses AZERTY",
             SET_HOST_BEPO: "The PC uses bépo",
+            SET_HOST_ERGOL: "The PC uses Ergo-L",
             SET_UNICODE: "Choose the Unicode input",
             SET_HELP_COLORS: "Help colors",
             RM_TOGG: "Turn the lights on or off",

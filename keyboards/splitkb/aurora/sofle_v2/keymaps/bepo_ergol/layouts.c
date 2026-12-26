@@ -15,7 +15,7 @@ _Static_assert(INDEX(LAST_CHARACTER_KEY) + 1 == KEY_INDEX_COUNT, "KEY_INDEX_COUN
 
 // clang-format off
 
-/** Standard bépo. Columns: plain, Shift, AltGr, AltGr+Shift. */
+/** Bépo 1.0. Columns: plain, Shift, AltGr, AltGr+Shift. */
 static const character_t bepo[KEY_INDEX_COUNT][BEPO_LEVEL_COUNT] = {
     [INDEX(BP_DLR)]     = {u'$' , u'#' , u'–' , u'¶'},
     [INDEX(BP_DQUO)]    = {u'"' , u'1' , u'—' , u'„'},
@@ -127,6 +127,37 @@ static const character_t ergol[KEY_INDEX_COUNT][LEVEL_COUNT] = {
     [INDEX(KC_SPC)]     = {u' ' , NARROW_NO_BREAK_SPACE, u' ' , NO_BREAK_SPACE, u'’' , u'’'},
 };
 
+/** A place where a version of a layout differs from another. */
+typedef struct {
+    key_index_t key;
+    uint8_t     level;
+    character_t character;
+} layout_change_t;
+
+/**
+ * What bépo 1.1 changed. NO_CHARACTER hides what is gone, and what Windows 11 and the drivers of
+ * bepo.fr do not put at the same place.
+ */
+static const layout_change_t bepo_1_1_changes[] = {
+    {INDEX(BP_QUOT), LEVEL_PLAIN, u'’'},      {INDEX(BP_QUOT), LEVEL_ALTGR_SHIFT, NO_CHARACTER},
+    {INDEX(BP_COMM), LEVEL_ALTGR, u'\''},     {INDEX(BP_COMM), LEVEL_ALTGR_SHIFT, DEAD_COMMA_BELOW},
+    {INDEX(KC_SPC), LEVEL_SHIFT, NARROW_NO_BREAK_SPACE}, {INDEX(KC_SPC), LEVEL_ALTGR_SHIFT, NO_BREAK_SPACE},
+    {INDEX(BP_C), LEVEL_ALTGR, DEAD_CEDILLA}, {INDEX(BP_C), LEVEL_ALTGR_SHIFT, u'©'},
+    {INDEX(BP_T), LEVEL_ALTGR, NO_CHARACTER}, {INDEX(BP_T), LEVEL_ALTGR_SHIFT, u'™'},
+    {INDEX(BP_S), LEVEL_ALTGR, NO_CHARACTER}, {INDEX(BP_S), LEVEL_ALTGR_SHIFT, u'ſ'},
+    {INDEX(BP_R), LEVEL_ALTGR, DEAD_BREVE},   {INDEX(BP_R), LEVEL_ALTGR_SHIFT, u'®'},
+    {INDEX(BP_G), LEVEL_ALTGR_SHIFT, u'†'}, {INDEX(BP_PLUS), LEVEL_ALTGR_SHIFT, NO_CHARACTER},   {INDEX(BP_H), LEVEL_ALTGR, DEAD_DOT_BELOW},
+    {INDEX(BP_L), LEVEL_ALTGR_SHIFT, u'£'},   {INDEX(BP_K), LEVEL_ALTGR_SHIFT, NO_BREAK_HYPHEN},
+    {INDEX(BP_LPRN), LEVEL_ALTGR_SHIFT, NO_CHARACTER}, {INDEX(BP_RPRN), LEVEL_ALTGR_SHIFT, NO_CHARACTER},
+    {INDEX(BP_B), LEVEL_ALTGR_SHIFT, NO_CHARACTER},    {INDEX(BP_EACU), LEVEL_ALTGR_SHIFT, NO_CHARACTER},
+    {INDEX(BP_D), LEVEL_ALTGR, NO_CHARACTER}, {INDEX(BP_D), LEVEL_ALTGR_SHIFT, NO_CHARACTER},
+    {INDEX(BP_J), LEVEL_ALTGR, NO_CHARACTER}, {INDEX(BP_J), LEVEL_ALTGR_SHIFT, NO_CHARACTER},
+    {INDEX(BP_Z), LEVEL_ALTGR, NO_CHARACTER}, {INDEX(BP_Z), LEVEL_ALTGR_SHIFT, NO_CHARACTER},
+    {INDEX(BP_W), LEVEL_ALTGR, NO_CHARACTER}, {INDEX(BP_M), LEVEL_ALTGR_SHIFT, NO_CHARACTER},
+    {INDEX(BP_CCED), LEVEL_ALTGR, NO_CHARACTER}, {INDEX(BP_CCED), LEVEL_ALTGR_SHIFT, NO_CHARACTER},
+    {INDEX(BP_Q), LEVEL_ALTGR_SHIFT, NO_CHARACTER}, {INDEX(BP_F), LEVEL_ALTGR_SHIFT, NO_CHARACTER},
+};
+
 // clang-format on
 
 key_index_t key_index(uint8_t keycode) {
@@ -170,17 +201,27 @@ bool layout_caps_lock_affects(typing_layout_t layout, key_index_t key, uint8_t l
     return is_lower_case(layout_character(layout, key, level)) || is_digit(layout_character(layout, key, level + 1));
 }
 
-bool layout_departs_from_bepo(key_index_t key, uint8_t level) {
-    return bepo_departure(key, level) != NO_CHARACTER;
+/** Returns what bépo 1.1 has at a place. */
+static character_t bepo_1_1_character(key_index_t key, uint8_t level) {
+    for (uint8_t i = 0; i < ARRAY_SIZE(bepo_1_1_changes); i++) {
+        const layout_change_t *change = &bepo_1_1_changes[i];
+        if (change->key == key && change->level == level) return change->character;
+    }
+    return bepo[key][level];
 }
 
-bool bepo_find_character(character_t c, uint8_t *keycode, uint8_t *level) {
-    // Level by level, so that the easiest way to type the character wins.
-    for (uint8_t l = 0; l < BEPO_LEVEL_COUNT; l++) {
+/** Returns what a published layout has at a place, or NO_CHARACTER. */
+static character_t installed_layout_character(installed_layout_t layout, key_index_t key, uint8_t level) {
+    if (layout == INSTALLED_ERGOL) return ergol[key][level];
+    if (level >= BEPO_LEVEL_COUNT) return NO_CHARACTER;
+    return layout == INSTALLED_BEPO_1_1 ? bepo_1_1_character(key, level) : bepo[key][level];
+}
+
+bool installed_layout_find(installed_layout_t layout, character_t c, uint8_t *keycode, uint8_t *level) {
+    for (*level = 0; *level < LEVEL_COUNT; (*level)++) {
         for (key_index_t key = 0; key < KEY_INDEX_COUNT; key++) {
-            if (bepo[key][l] != c) continue;
+            if (installed_layout_character(layout, key, *level) != c) continue;
             *keycode = key == EXTRA_KEY_INDEX ? KC_NUBS : FIRST_CHARACTER_KEY + key;
-            *level   = l;
             return true;
         }
     }

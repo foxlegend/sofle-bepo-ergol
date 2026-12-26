@@ -35,8 +35,12 @@ static uint8_t mods_for_key(host_key_t key, uint8_t shortcut_mods, uint8_t held_
     return mods;
 }
 
-/** Taps a key with exactly the modifiers it needs. */
+/** Taps a key with exactly the modifiers it needs, and ★ before it if needed. */
 static void tap_host_key(host_key_t key) {
+    if (key & HOST_KEY_AFTER_STAR) {
+        set_host_mods(0);
+        tap_key(HOST_STAR_KEYCODE);
+    }
     set_host_mods(mods_for_key(key, 0, 0));
     tap_key(HOST_KEYCODE(key));
 }
@@ -137,6 +141,11 @@ static uint8_t press_host_key(host_key_t key, uint8_t shortcut_mods, uint8_t hel
     const bool    needs_space = (key & HOST_KEY_DEAD) && !shortcut_mods;
     const uint8_t mods        = mods_for_key(key, shortcut_mods, held_mods);
 
+    if (key & HOST_KEY_AFTER_STAR) {
+        tap_host_key(key);
+        set_host_mods(held_mods);
+        return 0;
+    }
     if (!needs_space && mods == held_mods) {
         register_code(HOST_KEYCODE(key));
         return HOST_KEYCODE(key);

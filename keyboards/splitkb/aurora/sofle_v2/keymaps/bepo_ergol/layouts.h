@@ -49,14 +49,18 @@ uint8_t layout_level(typing_layout_t layout, key_index_t key, bool altgr, bool a
 /** Tells whether Caps Lock acts on a key: on letters, and on the digits of bépo's top row. */
 bool layout_caps_lock_affects(typing_layout_t layout, key_index_t key, uint8_t level);
 
-/** Tells whether this keyboard departs from standard bépo at a place. The reasons are in layouts.c. */
-bool layout_departs_from_bepo(key_index_t key, uint8_t level);
+/** The published layouts, as a computer may have them installed. They differ a little from ours. */
+typedef enum {
+    INSTALLED_BEPO_1_0, // the older version, still "French (BEPO)" on Linux
+    INSTALLED_BEPO_1_1, // the French standard NF Z71-300, in Windows 11 and in the drivers of bepo.fr
+    INSTALLED_ERGOL,
+} installed_layout_t;
 
 /**
- * Finds the bépo key that carries a character, for computers that already use bépo.
+ * Finds the key that carries a character or a dead key in a published layout, the easiest level first.
  *
  * @param[out] keycode the basic keycode of the key
- * @param[out] level   the level to reach, one of the first four `key_level`
- * @return false when standard bépo does not have this character
+ * @param[out] level   the level to reach: one of `key_level`, LEVEL_STAR and above needing ★ before
+ * @return false when the layout does not have this character
  */
-bool bepo_find_character(character_t c, uint8_t *keycode, uint8_t *level);
+bool installed_layout_find(installed_layout_t layout, character_t c, uint8_t *keycode, uint8_t *level);

@@ -11,6 +11,7 @@ void setting_key_apply(uint16_t keycode) {
         case SET_HOST_US:
         case SET_HOST_FR:
         case SET_HOST_BEPO:
+        case SET_HOST_ERGOL:
             translator_set_host((host_t){settings.host.system, HOST_US + keycode - SET_HOST_US});
             return;
         case SET_SYSTEM_WINDOWS:

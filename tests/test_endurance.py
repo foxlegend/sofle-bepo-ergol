@@ -10,11 +10,11 @@ from tools.common.simulator import DISPLAY, KEYBOARD, press, release, reports, r
 
 from .support.typist import ALTGR, NAVIGATION, Layout, Typist
 
-KEY_EVENTS = 300
+KEY_EVENTS = 250
 MOST_KEYS_HELD = 5
 SCENE_COUNT = 4
 SYSTEM_SETTINGS = ("SET_SYSTEM_WINDOWS", "SET_SYSTEM_LINUX", "SET_SYSTEM_MACOS")
-HOST_SETTINGS = ("SET_HOST_US", "SET_HOST_FR", "SET_HOST_BEPO")
+HOST_SETTINGS = ("SET_HOST_US", "SET_HOST_FR", "SET_HOST_BEPO", "SET_HOST_ERGOL")
 LAYOUT_SETTINGS = ("SET_LAYOUT_BEPO", "SET_LAYOUT_ERGOL")
 
 
@@ -52,7 +52,7 @@ class EnduranceTest(unittest.TestCase):
         """Every computer, every layout, every scene, both halves."""
         generator = random.Random(4)
         computers = itertools.cycle(itertools.product(SYSTEM_SETTINGS, HOST_SETTINGS))
-        for layout, _ in itertools.product(LAYOUT_SETTINGS, range(9)):
+        for layout, _ in itertools.product(LAYOUT_SETTINGS, range(12)):
             system, host = next(computers)
             with self.subTest(layout=layout, system=system, host=host):
                 script = setting(layout) + setting(system) + setting(host)

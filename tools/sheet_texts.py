@@ -176,8 +176,8 @@ LIGHT_NOTES = {
             "*Cyan*: Navigation layer",
             "*Green*: Numbers layer",
             "*Red*: Caps Lock",
-            "*Blue, white, purple*: PC in US,",
-            "AZERTY, bépo",
+            "*Blue, white, purple, pink*: PC in",
+            "US, AZERTY, bépo, Ergo-L",
         ],
     ),
     "fr": (
@@ -188,8 +188,8 @@ LIGHT_NOTES = {
             "*Cyan* : couche Navigation",
             "*Vert* : couche Chiffres",
             "*Rouge* : majuscules verrouillées",
-            "*Bleu, blanc, violet* : PC en US,",
-            "AZERTY, bépo",
+            "*Bleu, blanc, violet, rose* : PC en",
+            "US, AZERTY, bépo, Ergo-L",
         ],
     ),
 }

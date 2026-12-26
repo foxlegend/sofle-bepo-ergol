@@ -10,8 +10,8 @@ from tools.common.keymap_file import keycode_values
 from tools.common.paths import CLDR_MAC_LAYOUTS
 
 from .computer import ALT, CTRL, GUI, RIGHT_ALT, SHIFT, Computer, HostCharacter, HostLayout, UnicodeInput
+from .installed_layouts import InstalledLayout, bepo_1_1, ergol_driver
 from .reference_layouts import KEY_ROWS
-from .windows_computer import read_bepo
 
 _FILES = {HostLayout.US: "en-t-k0-osx.xml", HostLayout.AZERTY: "fr-t-k0-osx.xml"}
 
@@ -57,20 +57,12 @@ def _read_file(name):
 
 @cache
 def mac_layout(layout):
-    """Returns {(keycode, shift, option): HostCharacter} and the rules of the accents."""
-    if layout == HostLayout.BEPO:  # to be installed on a Mac: only the plain keys are simulated
-        _, accents = _read_file(_FILES[HostLayout.AZERTY])
-        straight = {source.replace("´", "'"): result for source, result in accents.items()}
-        return read_bepo(), {source: result for source, result in straight.items() if not source.endswith(" ")}
-    return _read_file(_FILES[layout])
-
-
-def mac_characters(layout):
-    """Lists the characters that a layout can type, alone or with one dead key."""
-    keys, accents = mac_layout(layout)
-    dead_signs = {key.character for key in keys.values() if key.is_dead}
-    combined = {result for source, result in accents.items() if source[0] in dead_signs}
-    return {key.character for key in keys.values() if not key.is_dead} | combined
+    """Returns a layout of a Mac, as an `InstalledLayout`."""
+    if layout == HostLayout.BEPO:
+        return bepo_1_1()
+    if layout == HostLayout.ERGOL:
+        return ergol_driver()
+    return InstalledLayout(*_read_file(_FILES[layout]), {})
 
 
 @dataclass
@@ -87,7 +79,7 @@ class MacComputer(Computer):
     def _press(self, keycode, modifiers):
         """A key went down."""
         shift, option = bool(modifiers & SHIFT), bool(modifiers & (ALT | RIGHT_ALT))
-        layout, _ = mac_layout(self.host.layout)
+        layout = mac_layout(self.host.layout).keys
         if modifiers & (CTRL | GUI):
             self.shortcuts.append((modifiers, layout[keycode, shift, option].character))
         elif option and self.unicode_input == UnicodeInput.HEX:
@@ -110,9 +102,11 @@ class MacComputer(Computer):
     def _type(self, typed):
         """Writes a character, after combining it with a pending accent."""
         accent, self.pending_accent = self.pending_accent, None
-        if accent:
-            _, accents = mac_layout(self.host.layout)
-            self.text += accents.get(accent + typed.character, accent + typed.character)
+        pair, layout = (accent or "") + typed.character, mac_layout(self.host.layout)
+        if accent and pair in layout.chains:
+            self.pending_accent = layout.chains[pair]
+        elif accent:
+            self.text += layout.accents.get(pair, pair)
         elif typed.is_dead:
             self.pending_accent = typed.character
         else:

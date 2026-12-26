@@ -52,13 +52,14 @@ The type `character_t` is the common language of all these modules: a Unicode ch
 Linux, with gcc, Python 3.12, PyYAML, Pillow, `rsvg-convert`, Node 22, and the X.Org data used as a reference.
 On Ubuntu or Debian:
 
-    sudo apt install gcc libx11-data x11proto-dev xkb-data libxkbcommon0 librsvg2-bin fonts-inter python3-yaml python3-pil
+    sudo apt install gcc libx11-data x11proto-dev xkb-data libxkbcommon0 librsvg2-bin fonts-inter python3-yaml python3-click python3-pil
     tools/fetch_sources.sh   # QMK, Ergo-L, kalamine and the layouts of macOS, at the versions that were checked
     tests/run.sh             # builds the simulators, and runs the tests
 
 The real firmware is compiled for the PC with the real sources of QMK. A simulated computer reads its USB
 reports and writes the text. Linux is simulated with `libxkbcommon`, the library that real desktops use; Windows and
-macOS from published lists of their characters. The expected characters come from X.Org's own description of bépo and Ergo-L, not
+macOS from published lists of their characters, among them the bépo file of Windows 11 (`tests/support/windows_11_bepo.txt`)
+and the driver that the authors of Ergo-L generate. The expected characters come from X.Org's own description of bépo and Ergo-L, not
 from our tables. The simulators are built with sanitizers: any illegal memory access fails the tests.
 
 The site, in Google Chrome:

@@ -30,7 +30,7 @@ The `.uf2` file only suits this hardware. Any other controller needs a new build
 ## What it does
 
 - **Every character** of bépo and Ergo-L, accents and dead keys included.
-- **Three systems**: Windows, macOS and Linux, each in a US layout, in AZERTY, or in bépo where it is available.
+- **Three systems**: Windows, macOS and Linux, each in a US layout, in AZERTY, or in bépo or Ergo-L where they are installed.
 - **Layers under the thumbs**: navigation, number pad, symbols, settings.
 - **Lights that help**: each layer has its color, and the useful keys light up.
 - **Animated screens**: aurora, Japanese garden, fireflies, Milky Way, and a cheat sheet as soon as
@@ -63,7 +63,7 @@ computers. **It has not been tried on a real keyboard yet.** Keep your current f
 
 7. Tell the keyboard. Hold Backspace, then AltGr, and tap:
    - the fourth key of the top row for Windows, the fifth for Linux, the sixth for a Mac;
-   - then B for US, or É for AZERTY.
+   - then B for US, or É for AZERTY. If the computer has bépo or Ergo-L, tap P or W instead.
 
 To change what you type: hold Backspace, then AltGr, and tap the second key of the top row (bépo) or
 the third one (Ergo-L).

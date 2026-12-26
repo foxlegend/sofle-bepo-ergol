@@ -171,6 +171,7 @@ export const FRENCH = withNoBreakSpaces({
             SET_HOST_US: "PC réglé en disposition US",
             SET_HOST_FR: "PC réglé en AZERTY",
             SET_HOST_BEPO: "PC réglé en bépo",
+            SET_HOST_ERGOL: "PC réglé en Ergo-L",
             SET_UNICODE: "Choisir la saisie Unicode",
             SET_HELP_COLORS: "Couleurs d’aide",
             RM_TOGG: "Allumer ou éteindre les lumières",

@@ -54,7 +54,7 @@ export const GESTURES = { ...MOVES, ...JUMPS, ...DELETIONS, ...SELECTIONS, ...CL
 /** Keys of the Settings layer worth knowing by heart. They are asked by pointing, not by typing. */
 export const SETTINGS_TO_LEARN = [
     ..."QK_BOOT SET_LAYOUT_BEPO SET_LAYOUT_ERGOL SET_SYSTEM_WINDOWS SET_SYSTEM_LINUX SET_SYSTEM_MACOS".split(" "),
-    ..."SET_HOST_US SET_HOST_FR SET_HOST_BEPO SET_UNICODE SET_HELP_COLORS".split(" "),
+    ..."SET_HOST_US SET_HOST_FR SET_HOST_BEPO SET_HOST_ERGOL SET_UNICODE SET_HELP_COLORS".split(" "),
     ..."RM_TOGG RM_VALU RM_VALD RM_NEXT SET_PINNED_SHEET SET_SCENE".split(" "),
     ..."KC_VOLD KC_MUTE KC_VOLU KC_MPRV KC_MPLY KC_MNXT".split(" "),
 ];

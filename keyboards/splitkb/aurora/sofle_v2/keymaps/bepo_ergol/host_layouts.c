@@ -203,7 +203,7 @@ typedef struct {
 #define TABLE(entries) \
     { entries, ARRAY_SIZE(entries) }
 
-/** The tables of each computer. The first ones hide what differs in the next ones. bépo has its own, in layouts.c. */
+/** The tables of each computer. The first ones hide what differs in the next ones. bépo and Ergo-L are in layouts.c. */
 static const host_table_t host_tables[SYSTEM_COUNT][HOST_BEPO][TABLES_PER_HOST] = {
     [SYSTEM_WINDOWS] =
         {
@@ -259,46 +259,70 @@ static host_key_t find_in_tables(host_t host, character_t c) {
     return NO_HOST_KEY;
 }
 
-/** Finds a character on a computer already set to bépo. */
-static host_key_t find_on_bepo(character_t c) {
-    uint8_t keycode, level;
-    if (!bepo_find_character(c, &keycode, &level)) return NO_HOST_KEY;
-    return keycode | (level & LEVEL_SHIFT ? SHIFT : 0) | (level & LEVEL_ALTGR ? ALTGR : 0);
+/** Tells whether a computer has bépo or Ergo-L installed, instead of a layout of the tables above. */
+static bool has_installed_layout(host_t host) {
+    return host.layout == HOST_BEPO || host.layout == HOST_ERGOL;
+}
+
+/** Finds a character on a computer that has bépo or Ergo-L. */
+static host_key_t find_on_installed_layout(host_t host, character_t c) {
+    const installed_layout_t bepo_version = host.system == SYSTEM_LINUX ? INSTALLED_BEPO_1_0 : INSTALLED_BEPO_1_1;
+    const installed_layout_t layout       = host.layout == HOST_ERGOL ? INSTALLED_ERGOL : bepo_version;
+    uint8_t                  keycode, level;
+    if (!installed_layout_find(layout, c, &keycode, &level)) return NO_HOST_KEY;
+
+    switch (level) {
+        case LEVEL_STAR: return keycode | HOST_KEY_AFTER_STAR;
+        case LEVEL_STAR_SHIFT: return keycode | HOST_KEY_AFTER_STAR | SHIFT;
+        default: return keycode | (level & LEVEL_SHIFT ? SHIFT : 0) | (level & LEVEL_ALTGR ? ALTGR : 0);
+    }
 }
 
 host_key_t host_find_key(host_t host, character_t c) {
-    if (host.layout == HOST_BEPO) return find_on_bepo(c);
+    if (has_installed_layout(host)) return find_on_installed_layout(host, c);
     const host_key_t letter = find_letter(host.layout, c);
     return letter ? letter : find_in_tables(host, c);
 }
 
 /** Stores the two key presses of an accented letter. Returns false when the computer lacks one of them. */
 static bool make_sequence(host_t host, character_t dead_key, character_t letter, host_sequence_t *sequence) {
-    sequence->dead_key = host_find_key(host, dead_key);
-    sequence->letter   = host_find_key(host, letter);
-    return sequence->dead_key && sequence->letter;
+    sequence->dead_key    = host_find_key(host, dead_key);
+    sequence->letter      = host_find_key(host, letter);
+    const bool opens_star = sequence->letter & HOST_KEY_AFTER_STAR; // ★ would cancel the accent that waits
+    return sequence->dead_key && sequence->letter && !opens_star;
 }
 
-/** Returns what to type after a dead key to get a character on Linux, or NO_CHARACTER. */
-static character_t linux_second_key(character_t dead_key, character_t c) {
-    // An accent typed twice gives its sign. Linux has another ring, °, and another macron, ¯.
-    const character_t sign = dead_key == DEAD_MACRON ? u'¯' : dead_key_sign(dead_key);
-    if (c == sign && dead_key != DEAD_RING) return dead_key;
-    if (c == u'·' && dead_key == DEAD_CIRCUMFLEX) return u'.';
+/** Returns what to type after a dead key to get its sign, for instance ´. */
+static character_t key_for_sign(host_t host, character_t dead_key) {
+    const bool is_ring = dead_key == DEAD_RING;
+    if (host.system == SYSTEM_LINUX) return is_ring ? NO_CHARACTER : dead_key; // the ring gives ° there, not ˚
+    return u' ';
+}
+
+/** Returns the sign that a dead key of a computer gives. */
+static character_t host_sign(host_t host, character_t dead_key) {
+    if (host.system != SYSTEM_LINUX && host.layout == HOST_ERGOL) return dead_key_followed_by_space(dead_key);
+    return dead_key == DEAD_MACRON ? u'¯' : dead_key_sign(dead_key);
+}
+
+/** Returns what to type after a dead key to get a character, or NO_CHARACTER. */
+static character_t second_key(host_t host, character_t dead_key, character_t c) {
+    if (c == host_sign(host, dead_key)) return key_for_sign(host, dead_key);
+    if (host.system == SYSTEM_LINUX && dead_key == DEAD_CIRCUMFLEX && c == u'·') return u'.';
     return dead_key_base_letter(dead_key, c);
 }
 
-/** Linux combines every accent with every letter: tries all the dead keys of its layout. */
-static bool find_linux_sequence(host_t host, character_t c, host_sequence_t *sequence) {
+/** Tries all the dead keys of a computer that combines every accent with every letter. */
+static bool find_any_accent(host_t host, character_t c, host_sequence_t *sequence) {
     for (character_t dead_key = DEAD_CIRCUMFLEX; dead_key < DEAD_KEY_END; dead_key++) {
-        const character_t second = linux_second_key(dead_key, c);
+        const character_t second = second_key(host, dead_key, c);
         if (second && make_sequence(host, dead_key, second, sequence)) return true;
     }
     return false;
 }
 
-bool host_find_accent_sequence(host_t host, character_t c, host_sequence_t *sequence) {
-    if (host.system == SYSTEM_LINUX) return find_linux_sequence(host, c, sequence);
+/** Tries the few accented letters of the layouts that come with Windows and macOS. */
+static bool find_usual_accent(host_t host, character_t c, host_sequence_t *sequence) {
     if (host.system == SYSTEM_MACOS && (c == u'ý' || c == u'Ý')) return false; // the only one a Mac does not make
     for (uint8_t i = 0; i < ARRAY_SIZE(host_accents); i++) {
         const host_accent_t *accent   = &host_accents[i];
@@ -309,6 +333,15 @@ bool host_find_accent_sequence(host_t host, character_t c, host_sequence_t *sequ
         if (make_sequence(host, accent->dead_key, letter, sequence)) return true;
     }
     return false;
+}
+
+bool host_find_accent_sequence(host_t host, character_t c, host_sequence_t *sequence) {
+    if (host.system == SYSTEM_LINUX) return find_any_accent(host, c, sequence);
+    if (!has_installed_layout(host)) return find_usual_accent(host, c, sequence);
+
+    // The Alt codes of Windows are certain, unlike the rarest combinations of a driver.
+    if (host.system == SYSTEM_WINDOWS && windows_1252_code(c)) return find_usual_accent(host, c, sequence);
+    return find_any_accent(host, c, sequence);
 }
 
 uint8_t windows_1252_code(character_t c) {

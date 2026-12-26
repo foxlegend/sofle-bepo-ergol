@@ -6,7 +6,7 @@ import itertools
 from tools.common.keymap_file import find_key
 from tools.common.simulator import reports, run, tap, wait
 
-from .support.computer import FOREIGN_HOSTS, Host
+from .support.computer import Host
 from .support.typing_test_case import TypingTestCase, expected_text
 from .support.typist import (
     ALT,
@@ -49,7 +49,7 @@ class ThumbKeysTest(TypingTestCase):
             "Enter, then digits": (user.tap(NUMBERS) + user.hold(NUMBERS, seven), "\n7"),
             "AltGr = and =": (user.press(ALTGR) + user.tap("=") + user.release(ALTGR) + user.tap("="), "%="),
         }
-        for host in FOREIGN_HOSTS:
+        for host in Host:
             self.assert_typed(host, Layout.BEPO, {name: (s + PAUSE, text) for name, (s, text) in cases.items()})
 
     def test_ergol(self):
@@ -74,7 +74,7 @@ class ThumbKeysTest(TypingTestCase):
         user = Typist(Layout.BEPO)
         caps_lock = user.hold(NAVIGATION, tap(find_key("NAVIGATION", "KC_CAPS")))
         typed = "".join(user.type(character) for character in 'aéœ"A,')
-        for host in FOREIGN_HOSTS:
+        for host in Host:
             self.assert_typed(host, Layout.BEPO, {"Caps Lock": (caps_lock + typed + caps_lock, "AÉŒ1a,")})
 
     def test_backspace_repeats_after_a_tap(self):
@@ -113,5 +113,5 @@ class NumberPadTest(TypingTestCase):
         user = Typist(Layout.BEPO)
         two = find_key("NUMBERS", "FIXED('2')")
         script = user.type("dead_circumflex") + user.press(NUMBERS) + wait(250) + tap(two) + user.release(NUMBERS)
-        for host in FOREIGN_HOSTS:
+        for host in Host:
             self.assert_typed(host, Layout.BEPO, {"^ then 2": (script, expected_text("²", host))})

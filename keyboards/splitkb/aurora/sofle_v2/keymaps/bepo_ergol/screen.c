@@ -116,6 +116,7 @@ static void draw_status_line(bool blink, const keyboard_status_t *status) {
         [HOST_US]     = {u'U', u'S'},
         [HOST_AZERTY] = {u'F', u'R'},
         [HOST_BEPO]   = {u'B', u'P'},
+        [HOST_ERGOL]  = {u'E', u'L'},
     };
     canvas_fill(0, STATUS_LINE_Y, SCREEN_WIDTH, 1, true);
     canvas_glyph(1, STATUS_TEXT_Y, host_names[status->host_layout][0], false);
