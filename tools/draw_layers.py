@@ -50,8 +50,8 @@ ACTIVE = Style("#dcebff", "#8db8f0", "#123f80")
 
 ENCODERS = (42, 43)  # ranks of the two round keys
 
-# Characters that only Unicode input can type on a computer set to US International or AZERTY. Most
-# of them are replaced when it is off, see replacements.c.
+# Characters that only Unicode input can type on Windows, in US International or AZERTY. Most of
+# them are replaced when it is off, see replacements.c.
 NEEDS_UNICODE = set("⁰⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉≤≥−≠′″ĳĲəƏſẞ\u202f\u2011")
 
 # Keys that are not where a TypeMatrix 2030 has them.
@@ -320,8 +320,8 @@ def maps(language):
         "settings": (
             settings,
             say(
-                "Hold Backspace, then AltGr. This is where you tell which layout the computer uses.",
-                "Maintenir Retour arrière, puis AltGr. On choisit ici la disposition réglée sur le PC.",
+                "Hold Backspace, then AltGr. This is where you tell the system and the layout of the computer.",
+                "Maintenir Retour arrière, puis AltGr. On choisit ici le système et la disposition du PC.",
             ),
             ["held", "active", "unused"],
             "SETTINGS",

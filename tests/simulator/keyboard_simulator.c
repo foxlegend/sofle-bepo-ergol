@@ -4,9 +4,12 @@
 // Commands, one per line on the standard input:
 //   K row column 1|0   press or release a key, then let 20 ms go by
 //   T ms               let time go by
+//   S system           choose the computer's system (see host_system_t)
 //   H host             choose the computer's layout (see host_layout_t)
 //   D layout           choose the typing layout (see typing_layout_t)
 //   W mode             choose the Unicode input (see unicode_input_t)
+//   P                  print the saved settings, as a line "P number"
+//   B number           start the keyboard with these saved settings. Must come first
 //   N 1|0              set the computer's Num Lock
 //   # text             copied to the output, to separate the tests
 //
@@ -95,21 +98,34 @@ static void set_unicode_input(unicode_input_t mode) {
     user_settings_save(settings);
 }
 
+/** Starts the keyboard as if it had been unplugged with these settings in memory. */
+static void boot_with(uint32_t saved_settings) {
+    eeconfig_update_user(saved_settings);
+    keyboard_post_init_user();
+}
+
 /** Runs one command. */
 static void run_command(const char *line) {
-    int row, column, value;
+    int      row, column, value;
+    unsigned saved_settings;
     if (sscanf(line, "K %d %d %d", &row, &column, &value) == 3) {
         send_key_event(row, column, value);
     } else if (sscanf(line, "T %d", &value) == 1) {
         wait(value);
     } else if (sscanf(line, "H %d", &value) == 1) {
-        translator_set_host(value);
+        translator_set_host((host_t){user_settings()->host.system, value});
+    } else if (sscanf(line, "S %d", &value) == 1) {
+        translator_set_host((host_t){value, user_settings()->host.layout});
     } else if (sscanf(line, "D %d", &value) == 1) {
         translator_set_layout(value);
     } else if (sscanf(line, "W %d", &value) == 1) {
         set_unicode_input(value);
     } else if (sscanf(line, "N %d", &value) == 1) {
         computer_leds = value;
+    } else if (sscanf(line, "B %u", &saved_settings) == 1) {
+        boot_with(saved_settings);
+    } else if (line[0] == 'P') {
+        printf("P %u\n", (unsigned)eeconfig_read_user());
     } else if (line[0] == '#') {
         fputs(line, stdout);
     }

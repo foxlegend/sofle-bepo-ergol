@@ -2,8 +2,8 @@
 #include "character_sender.h"
 
 #include QMK_KEYBOARD_H
-#include "host_layouts.h"
 #include "replacements.h"
+#include "typing_method.h"
 #include "user_settings.h"
 
 /** Changes the modifiers seen by the computer, and gives it time to notice. */
@@ -41,15 +41,6 @@ static void tap_host_key(host_key_t key) {
     tap_key(HOST_KEYCODE(key));
 }
 
-/** Types an accented letter with a dead key of the computer. Returns false if it has none. */
-static bool type_with_host_dead_key(character_t c) {
-    host_sequence_t sequence;
-    if (!host_find_accent_sequence(user_settings()->host, c, &sequence)) return false;
-    tap_host_key(sequence.dead_key);
-    tap_host_key(sequence.letter);
-    return true;
-}
-
 /**
  * Starts a code on the number pad: Num Lock on, Alt held.
  *
@@ -74,18 +65,15 @@ static uint8_t keypad_digit(uint8_t digit) {
     return digit ? KC_KP_1 + digit - 1 : KC_KP_0;
 }
 
-/** Types Alt+0nnn, which Windows understands without any setting. Returns false if there is no code. */
-static bool type_windows_1252_code(character_t c) {
-    const uint8_t code = windows_1252_code(c);
-    if (!code) return false;
-
-    const bool num_lock_was_off = begin_alt_code();
+/** Types Alt+0nnn, which Windows understands without any setting. */
+static void type_alt_code(character_t c) {
+    const uint8_t code             = windows_1252_code(c);
+    const bool    num_lock_was_off = begin_alt_code();
     tap_key(keypad_digit(0));
     tap_key(keypad_digit(code / 100));
     tap_key(keypad_digit(code / 10 % 10));
     tap_key(keypad_digit(code % 10));
     end_alt_code(num_lock_was_off);
-    return true;
 }
 
 /** Returns one of the four hexadecimal digits of a character, the leftmost being rank 0. */
@@ -93,18 +81,40 @@ static uint8_t hex_digit(character_t c, uint8_t rank) {
     return c >> (12 - 4 * rank) & 0xF;
 }
 
+/** Returns the main key of a hexadecimal digit on the computer. */
+static host_key_t hex_digit_key(uint8_t digit) {
+    return host_find_key(user_settings()->host, digit < 10 ? u'0' + digit : u'a' + digit - 10);
+}
+
+/** Types the four hexadecimal digits of a character, as plain text. */
+static void type_hex_digits(character_t c) {
+    for (uint8_t rank = 0; rank < 4; rank++) tap_host_key(hex_digit_key(hex_digit(c, rank)));
+    set_host_mods(0);
+}
+
 /** Types the sequence WinCompose expects: Compose, u, four hexadecimal digits, Enter. */
 static void type_with_wincompose(character_t c) {
-    const host_layout_t host = user_settings()->host;
     set_host_mods(0);
     tap_key(WINCOMPOSE_KEY);
-    tap_host_key(host_find_key(host, u'u'));
-    for (uint8_t rank = 0; rank < 4; rank++) {
-        const uint8_t digit = hex_digit(c, rank);
-        tap_host_key(host_find_key(host, digit < 10 ? u'0' + digit : u'a' + digit - 10));
-    }
-    set_host_mods(0);
+    tap_host_key(host_find_key(user_settings()->host, u'u'));
+    type_hex_digits(c);
     tap_key(KC_ENTER);
+}
+
+/** Types Ctrl + Shift + u, four hexadecimal digits, space: understood by IBus and GTK programs. */
+static void type_with_linux_hex_input(character_t c) {
+    set_host_mods(MOD_BIT(KC_LCTL) | MOD_BIT(KC_LSFT));
+    tap_key(HOST_KEYCODE(host_find_key(user_settings()->host, u'u')));
+    set_host_mods(0);
+    type_hex_digits(c);
+    tap_key(KC_SPC);
+}
+
+/** Types four hexadecimal digits while Option is held, for the Mac layout "Unicode Hex Input". */
+static void type_with_macos_hex_input(character_t c) {
+    set_host_mods(MOD_BIT(KC_LALT));
+    for (uint8_t rank = 0; rank < 4; rank++) tap_key(HOST_KEYCODE(hex_digit_key(hex_digit(c, rank))));
+    set_host_mods(0);
 }
 
 /**
@@ -117,23 +127,9 @@ static void type_with_windows_hex_input(character_t c) {
     for (uint8_t rank = 0; rank < 4; rank++) {
         const uint8_t digit = hex_digit(c, rank);
         // The letters a to f are typed on the main keys, wherever the computer puts them.
-        tap_key(digit < 10 ? keypad_digit(digit) : HOST_KEYCODE(host_find_key(user_settings()->host, u'a' + digit - 10)));
+        tap_key(digit < 10 ? keypad_digit(digit) : HOST_KEYCODE(hex_digit_key(digit)));
     }
     end_alt_code(num_lock_was_off);
-}
-
-/** Types a character through the Unicode input chosen in the settings. Returns false if it is off. */
-static bool type_with_unicode_input(character_t c) {
-    switch (user_settings()->unicode_input) {
-        case UNICODE_INPUT_WINCOMPOSE:
-            type_with_wincompose(c);
-            return true;
-        case UNICODE_INPUT_WINDOWS:
-            type_with_windows_hex_input(c);
-            return true;
-        default:
-            return false;
-    }
 }
 
 /** Sends a character that has its own key on the computer. Returns the keycode left down, or 0. */
@@ -152,27 +148,55 @@ static uint8_t press_host_key(host_key_t key, uint8_t shortcut_mods, uint8_t hel
     return 0;
 }
 
-/** Types the plain characters that stand for another one, if there are any. Same return value as sender_press(). */
+/** Types the plain characters that stand for another one. Same return value as sender_press(). */
 static uint8_t press_replacement(character_t c, uint8_t held_mods) {
-    const character_t *text = replacement_for(c);
-    if (!text) return 0;
-
-    const bool is_single = !text[1];
+    const character_t *text      = replacement_for(c);
+    const bool         is_single = !text[1];
     if (is_single) return sender_press(text[0], 0, held_mods);
     for (; *text; text++) sender_type(*text, 0, held_mods); // nothing stays down: "<=" must repeat as a whole
     return 0;
 }
 
+/** Types a character that takes several key presses on the computer. */
+static void type_sequence(typing_method_t method, character_t c, host_sequence_t keys) {
+    switch (method) {
+        case METHOD_DEAD_KEY:
+            tap_host_key(keys.dead_key);
+            tap_host_key(keys.letter);
+            break;
+        case METHOD_ALT_CODE:
+            type_alt_code(c);
+            break;
+        case METHOD_WINCOMPOSE:
+            type_with_wincompose(c);
+            break;
+        case METHOD_WINDOWS_HEX:
+            type_with_windows_hex_input(c);
+            break;
+        case METHOD_LINUX_HEX:
+            type_with_linux_hex_input(c);
+            break;
+        case METHOD_MACOS_HEX:
+            type_with_macos_hex_input(c);
+            break;
+        default: // nothing the computer can receive
+            break;
+    }
+}
+
 uint8_t sender_press(character_t c, uint8_t shortcut_mods, uint8_t held_mods) {
     if (!c) return 0;
 
-    const host_key_t key = host_find_key(user_settings()->host, c);
-    if (key) return press_host_key(key, shortcut_mods, held_mods);
+    const user_settings_t *settings = user_settings();
+    host_sequence_t        keys;
+    const typing_method_t  method = choose_typing_method(settings->host, settings->unicode_input, c, &keys);
+    if (method == METHOD_KEY) return press_host_key(keys.letter, shortcut_mods, held_mods);
     if (shortcut_mods) return 0; // a shortcut on a character the computer does not know: ignore it
+    if (method == METHOD_REPLACEMENT) return press_replacement(c, held_mods);
 
-    const bool was_typed = type_with_host_dead_key(c) || type_windows_1252_code(c) || type_with_unicode_input(c);
+    type_sequence(method, c, keys);
     set_host_mods(held_mods);
-    return was_typed ? 0 : press_replacement(c, held_mods);
+    return 0;
 }
 
 void sender_type(character_t c, uint8_t shortcut_mods, uint8_t held_mods) {

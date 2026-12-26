@@ -23,8 +23,6 @@ static const fixed_view_t fixed_views[] = {
     {KC_RGHT, {ROLE_NAVIGATION, ICON_RIGHT}},
     {KC_PGUP, {ROLE_NAVIGATION, ICON_PAGE_UP}},
     {KC_PGDN, {ROLE_NAVIGATION, ICON_PAGE_DOWN}},
-    {KC_HOME, {ROLE_NAVIGATION, ICON_HOME}},
-    {KC_END, {ROLE_NAVIGATION, ICON_END}},
     {KC_BSPC, {ROLE_ERASE, ICON_BACKSPACE}},
     {KC_DEL, {ROLE_ERASE, ICON_DELETE}},
     {KC_ESC, {ROLE_ERASE, ICON_ESCAPE}},
@@ -33,14 +31,9 @@ static const fixed_view_t fixed_views[] = {
     {KC_LSFT, {ROLE_SHIFT, ICON_SHIFT}},
     {KC_RSFT, {ROLE_SHIFT, ICON_SHIFT}},
     {KC_CAPS, {ROLE_SHIFT, ICON_CAPS_LOCK}},
-    {KC_LCTL, {ROLE_MODIFIER, ICON_CTRL}},
-    {KC_RCTL, {ROLE_MODIFIER, ICON_CTRL}},
     {KC_LALT, {ROLE_MODIFIER, ICON_ALT}},
-    {KC_LGUI, {ROLE_MODIFIER, ICON_GUI}},
-    {KC_RGUI, {ROLE_MODIFIER, ICON_GUI}},
     {KC_RALT, {ROLE_ALTGR, u'G'}},
     {KC_INS, {ROLE_SHORTCUT, u'I'}},
-    {KC_PSCR, {ROLE_SHORTCUT, u'P'}},
     {KC_APP, {ROLE_SHORTCUT, u'='}},
     {KC_MUTE, {ROLE_SETTING, ICON_MUTE}},
     {KC_VOLD, {ROLE_SETTING, u'-'}},
@@ -84,13 +77,16 @@ static bool is_home_key(uint8_t keycode) {
 static key_view_t setting_view(uint16_t keycode, const keyboard_status_t *status) {
 #define SETTING(is_active, symbol) ((key_view_t){(is_active) ? ROLE_ACTIVE_SETTING : ROLE_SETTING, symbol})
     static const character_t unicode_symbols[UNICODE_INPUT_COUNT] = {
-        [UNICODE_INPUT_OFF] = u'-', [UNICODE_INPUT_WINCOMPOSE] = u'W', [UNICODE_INPUT_WINDOWS] = u'H'};
+        [UNICODE_INPUT_OFF] = u'-', [UNICODE_INPUT_WINCOMPOSE] = u'W', [UNICODE_INPUT_HEX] = u'H'};
     switch (keycode) {
-        case SET_HOST_US: return SETTING(status->host == HOST_US_INTERNATIONAL, u'U');
-        case SET_HOST_FR: return SETTING(status->host == HOST_AZERTY, u'F');
-        case SET_HOST_BEPO: return SETTING(status->host == HOST_BEPO, u'B');
+        case SET_HOST_US: return SETTING(status->host_layout == HOST_US, u'U');
+        case SET_HOST_FR: return SETTING(status->host_layout == HOST_AZERTY, u'F');
+        case SET_HOST_BEPO: return SETTING(status->host_layout == HOST_BEPO, u'B');
         case SET_LAYOUT_BEPO: return SETTING(status->layout == LAYOUT_BEPO, u'b');
         case SET_LAYOUT_ERGOL: return SETTING(status->layout == LAYOUT_ERGOL, u'e');
+        case SET_SYSTEM_WINDOWS: return SETTING(status->host_system == SYSTEM_WINDOWS, u'W');
+        case SET_SYSTEM_LINUX: return SETTING(status->host_system == SYSTEM_LINUX, u'L');
+        case SET_SYSTEM_MACOS: return SETTING(status->host_system == SYSTEM_MACOS, u'M');
         case SET_UNICODE: return SETTING(status->unicode_input != UNICODE_INPUT_OFF, unicode_symbols[status->unicode_input]);
         case SET_HELP_COLORS: return SETTING(status->help_colors, u'?');
         case SET_PINNED_SHEET: return SETTING(status->pinned_sheet, u'a');
@@ -108,14 +104,26 @@ static key_view_t fixed_character_view(uint16_t keycode) {
     return (key_view_t){c == u'ê' ? ROLE_LETTER : ROLE_SIGN, c};
 }
 
-/** Look of a key that sends Ctrl + another key. */
-static key_view_t ctrl_key_view(uint8_t keycode, const keyboard_status_t *status) {
+/** Look of a key that each system does its own way. */
+static key_view_t editing_key_view(uint16_t keycode) {
     switch (keycode) {
-        case KC_LEFT: return (key_view_t){ROLE_NAVIGATION, ICON_WORD_LEFT};
-        case KC_RGHT: return (key_view_t){ROLE_NAVIGATION, ICON_WORD_RIGHT};
-        case KC_BSPC: return (key_view_t){ROLE_ERASE, ICON_WORD_LEFT};
-        default: return (key_view_t){ROLE_SHORTCUT, legend_of_key(keycode, MOD_BIT(KC_LSFT), status).character};
+        case WORD_LEFT: return (key_view_t){ROLE_NAVIGATION, ICON_WORD_LEFT};
+        case WORD_RIGHT: return (key_view_t){ROLE_NAVIGATION, ICON_WORD_RIGHT};
+        case ERASE_WORD: return (key_view_t){ROLE_ERASE, ICON_WORD_LEFT};
+        case LINE_START: return (key_view_t){ROLE_NAVIGATION, ICON_HOME};
+        case LINE_END: return (key_view_t){ROLE_NAVIGATION, ICON_END};
+        default: return (key_view_t){ROLE_SHORTCUT, u'P'}; // SCREENSHOT
     }
+}
+
+/** Finds the look of Ctrl and of the Windows key, which trade places on a Mac. Returns false for other keys. */
+static bool find_modifier_view(uint8_t keycode, const keyboard_status_t *status, key_view_t *view) {
+    const bool is_ctrl = keycode == KC_LCTL || keycode == KC_RCTL;
+    const bool is_gui  = keycode == KC_LGUI || keycode == KC_RGUI;
+    if (!is_ctrl && !is_gui) return false;
+    const bool acts_as_ctrl = is_ctrl != (status->host_system == SYSTEM_MACOS);
+    *view                   = (key_view_t){ROLE_MODIFIER, acts_as_ctrl ? ICON_CTRL : legend_of_gui(status)};
+    return true;
 }
 
 /** Finds the look of a key that always does the same thing. Returns false if it is not one. */
@@ -175,6 +183,7 @@ static key_view_t typing_view(uint8_t keycode, uint8_t extra_mods, bool is_seen_
 /** Look of a key that sends a basic keycode, possibly with modifiers. */
 static key_view_t basic_view(uint8_t keycode, uint8_t extra_mods, bool is_seen_through, const keyboard_status_t *status) {
     key_view_t view;
+    if (find_modifier_view(keycode, status, &view)) return view;
     if (find_fixed_view(keycode, is_seen_through, status, &view)) return view;
     if (keycode >= KC_F1 && keycode <= KC_F12) return (key_view_t){ROLE_FUNCTION, u'0' + (keycode - KC_F1 + 1) % 10};
     return typing_view(keycode, extra_mods, is_seen_through, status);
@@ -196,8 +205,8 @@ static key_view_t keycode_view(uint16_t keycode, bool is_seen_through) {
     if (IS_QK_LAYER_TAP(keycode)) return layer_tap_view(keycode);
     if (IS_QK_ONE_SHOT_MOD(keycode)) return (key_view_t){ROLE_SHIFT, ICON_SHIFT};
     if (IS_QK_MOMENTARY(keycode)) return (key_view_t){ROLE_SETTING, ICON_SETTINGS};
-    if (IS_QK_MOD_TAP(keycode) && basic == KC_ESC) return (key_view_t){ROLE_MODIFIER, ICON_CTRL};
-    if (extra_mods & MOD_MASK_CTRL) return ctrl_key_view(basic, status);
+    if (IS_QK_MOD_TAP(keycode) && basic == KC_ESC) return basic_view(KC_LCTL, 0, is_seen_through, status);
+    if (IS_EDITING_KEY(keycode)) return editing_key_view(keycode);
     if (IS_CTRL_LETTER(keycode)) return (key_view_t){ROLE_SHORTCUT, u'A' + keycode - CTRL_LETTER('a')};
     if (IS_FIXED_CHARACTER(keycode)) return fixed_character_view(keycode);
     if (IS_QK_BASIC(keycode) || IS_QK_MODS(keycode) || IS_QK_MOD_TAP(keycode)) return basic_view(basic, extra_mods, is_seen_through, status);

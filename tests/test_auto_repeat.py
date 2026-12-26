@@ -3,8 +3,9 @@
 
 from tools.common.simulator import press, release, wait
 
+from .support.computer import FOREIGN_HOSTS, Host
 from .support.session import play
-from .support.typing_test_case import FOREIGN_HOSTS, TypingTestCase
+from .support.typing_test_case import TypingTestCase
 from .support.typist import ALTGR, SHIFT, Layout, Typist
 
 SHORT, LONG = 300, 1500  # ms
@@ -39,7 +40,7 @@ class AutoRepeatTest(TypingTestCase):
     def test_replacement_repeats_as_a_whole(self):
         """Holding ≤ gives <=<=<=, not <=====."""
         user = Typist(Layout.ERGOL)
-        for host in FOREIGN_HOSTS:
+        for host in (Host.WINDOWS_US, Host.WINDOWS_AZERTY, Host.LINUX_US):
             keycode, _ = user.places["≤"]
             key = user.keys[keycode]
             held = press(user.key(ALTGR)) + press(user.key(SHIFT)) + press(key) + wait(LONG)

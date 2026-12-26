@@ -17,6 +17,15 @@ character_t dead_key_combine(character_t dead_key, character_t letter) {
     return NO_CHARACTER;
 }
 
+character_t dead_key_base_letter(character_t dead_key, character_t combined) {
+    const uint8_t  rank = dead_key_rank(dead_key);
+    const uint16_t end  = dead_key_section_starts[rank + 1];
+    for (uint16_t i = dead_key_section_starts[rank]; i < end; i++) {
+        if (dead_key_pairs[i].result == combined) return dead_key_pairs[i].letter;
+    }
+    return NO_CHARACTER;
+}
+
 character_t dead_key_sign(character_t dead_key) {
     return dead_key_signs[dead_key_rank(dead_key)];
 }

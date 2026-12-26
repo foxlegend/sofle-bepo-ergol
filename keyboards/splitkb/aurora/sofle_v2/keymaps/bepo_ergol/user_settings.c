@@ -4,10 +4,10 @@
 #include QMK_KEYBOARD_H
 
 // QMK gives a keymap 32 bits of persistent memory. The upper bits hold a signature, so that a
-// value written by another firmware is ignored. The two bits of the Unicode input method are
-// apart because the second one was added later: settings saved before that still load.
+// value written by another firmware is ignored. New bits are added at the end, 0 being the former
+// behavior: settings saved by an older version still load. Hence the Unicode input in two parts.
 #define SIGNATURE 0xBE900000UL
-#define SIGNATURE_MASK 0xFFFFFE00UL
+#define SIGNATURE_MASK 0xFFFFF800UL
 
 #define HOST_SHIFT 0 // 2 bits
 #define UNICODE_LOW_SHIFT 2
@@ -16,9 +16,10 @@
 #define SCENE_SHIFT 5 // 2 bits
 #define LAYOUT_SHIFT 7
 #define UNICODE_HIGH_SHIFT 8
+#define SYSTEM_SHIFT 9 // 2 bits
 
 static user_settings_t current = {
-    .host          = HOST_US_INTERNATIONAL,
+    .host          = {SYSTEM_WINDOWS, HOST_US},
     .layout        = LAYOUT_BEPO,
     .unicode_input = UNICODE_INPUT_OFF,
     .scene         = SCENE_AURORA,
@@ -28,18 +29,19 @@ static user_settings_t current = {
 
 /** Packs the settings into the 32 bits of persistent memory. */
 static uint32_t encode(const user_settings_t *settings) {
-    return SIGNATURE | (uint32_t)settings->host << HOST_SHIFT | (uint32_t)(settings->unicode_input & 1) << UNICODE_LOW_SHIFT | (uint32_t)!settings->help_colors << NO_HELP_COLORS_SHIFT | (uint32_t)settings->pinned_sheet << PINNED_SHEET_SHIFT | (uint32_t)settings->scene << SCENE_SHIFT | (uint32_t)settings->layout << LAYOUT_SHIFT | (uint32_t)(settings->unicode_input >> 1) << UNICODE_HIGH_SHIFT;
+    return SIGNATURE | (uint32_t)settings->host.layout << HOST_SHIFT | (uint32_t)(settings->unicode_input & 1) << UNICODE_LOW_SHIFT | (uint32_t)!settings->help_colors << NO_HELP_COLORS_SHIFT | (uint32_t)settings->pinned_sheet << PINNED_SHEET_SHIFT | (uint32_t)settings->scene << SCENE_SHIFT | (uint32_t)settings->layout << LAYOUT_SHIFT | (uint32_t)(settings->unicode_input >> 1) << UNICODE_HIGH_SHIFT | (uint32_t)settings->host.system << SYSTEM_SHIFT;
 }
 
 /** Unpacks persistent memory. Leaves the settings untouched when the value is not ours. */
 static void decode(uint32_t raw, user_settings_t *settings) {
-    const uint8_t host = raw >> HOST_SHIFT & 3;
-    if ((raw & SIGNATURE_MASK) != SIGNATURE || host >= HOST_LAYOUT_COUNT) return;
+    const uint8_t layout = raw >> HOST_SHIFT & 3;
+    const uint8_t system = raw >> SYSTEM_SHIFT & 3;
+    if ((raw & SIGNATURE_MASK) != SIGNATURE || layout >= HOST_LAYOUT_COUNT || system >= SYSTEM_COUNT) return;
 
     const uint8_t unicode_input = (raw >> UNICODE_LOW_SHIFT & 1) | (raw >> UNICODE_HIGH_SHIFT & 1) << 1;
 
-    settings->host          = host;
-    settings->unicode_input = unicode_input < UNICODE_INPUT_COUNT ? unicode_input : UNICODE_INPUT_OFF;
+    settings->host          = (host_t){system, layout};
+    settings->unicode_input = unicode_input_is_possible(settings->host, unicode_input) ? unicode_input : UNICODE_INPUT_OFF;
     settings->help_colors   = !(raw >> NO_HELP_COLORS_SHIFT & 1);
     settings->pinned_sheet  = raw >> PINNED_SHEET_SHIFT & 1;
     settings->scene         = raw >> SCENE_SHIFT & 3;

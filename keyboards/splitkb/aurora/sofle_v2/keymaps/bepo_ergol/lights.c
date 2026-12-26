@@ -59,9 +59,9 @@ static const color_t settings_layer_color = {120, 120, 120};
 
 /** Underglow at rest: it tells which layout the computer is supposed to use. */
 static const color_t host_colors[HOST_LAYOUT_COUNT] = {
-    [HOST_US_INTERNATIONAL] = {0, 40, 255},
-    [HOST_AZERTY]           = {130, 130, 130},
-    [HOST_BEPO]             = {140, 0, 255},
+    [HOST_US]     = {0, 40, 255},
+    [HOST_AZERTY] = {130, 130, 130},
+    [HOST_BEPO]   = {140, 0, 255},
 };
 
 static const color_t wave_colors[] = {
@@ -83,7 +83,7 @@ static color_t underglow_color(const keyboard_status_t *status) {
     if (status->altgr) return role_colors[ROLE_ALTGR];
     if (status->caps_lock) return role_colors[ROLE_ERASE];
     if (status->mods & MOD_MASK_SHIFT) return role_colors[ROLE_SHIFT];
-    return host_colors[status->host];
+    return host_colors[status->host_layout];
 }
 
 /** Slow pulse between 45 % and 100 %, once per second, for what waits for a letter. */

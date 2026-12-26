@@ -2,31 +2,53 @@
 """Assertions shared by the typing tests."""
 
 import unittest
+from functools import cache
 
 from tools.common.simulator import KEYBOARD
 
-from .computer import Host, UnicodeInput, host_layout, is_windows_1252
+from .computer import FOREIGN_HOSTS, Host, System, UnicodeInput
+from .linux_computer import linux_characters
+from .mac_computer import mac_characters
 from .session import play
+from .windows_computer import is_windows_1252, windows_layout
 
-# Computers that need a translation, whatever the user types in.
-FOREIGN_HOSTS = (Host.US_INTERNATIONAL, Host.AZERTY)
+# Every useful pair (computer, way of typing rare characters).
+EVERY_SETTING = [(host, unicode_input) for host in Host for unicode_input in host.unicode_inputs()]
+FOREIGN_SETTINGS = [setting for setting in EVERY_SETTING if setting[0] in FOREIGN_HOSTS]
 
-# Sent instead of a character that only Unicode input can type.
+# Sent instead of a character that the computer can't receive.
 REPLACEMENTS = {
-    **{"\u202f": "\u00a0", "\u2011": "-"},  # narrow no-break space, no-break hyphen
-    **{"≤": "<=", "≥": ">=", "≠": "!=", "−": "-", "′": "'", "″": '"'},
-    **{"ĳ": "ij", "Ĳ": "IJ", "ẞ": "SS"},
+    **{"\u202f": "\u00a0", "\u00a0": " ", "\u2011": "-"},  # no-break spaces and hyphen
+    **{"≤": "<=", "≥": ">=", "≠": "!=", "−": "-", "–": "-", "—": "--", "…": "...", "•": "*", "×": "x"},
+    **{"′": "'", "″": '"', "´": "'", "¨": '"', "‚": ",", "„": '"', "‹": "<", "›": ">"},
+    **{"¼": "1/4", "½": "1/2", "¾": "3/4", "ĳ": "ij", "Ĳ": "IJ", "ẞ": "SS"},
     **dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789", strict=True)),
-    **{small: f"^{plain}" for small, plain in zip("⁰⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾", "0456789+-=()", strict=True)},
+    **{small: f"^{plain}" for small, plain in zip("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾", "0123456789+-=()", strict=True)},
 }
 
 
-def expected_text(character, host, unicode_input):
-    """Returns what the computer should receive for a character of the user's layout."""
-    is_on_a_key = any(key.character == character and not key.is_dead for key in host_layout(host).values())
-    if unicode_input != UnicodeInput.OFF or is_windows_1252(character) or is_on_a_key:
-        return character
-    return REPLACEMENTS.get(character, "")
+@cache
+def _characters_of(host):
+    """Lists what a computer can receive without Unicode input."""
+    if host.system == System.LINUX:
+        return linux_characters(host.layout)
+    if host.system == System.MACOS:
+        return mac_characters(host.layout)
+    return {key.character for key in windows_layout(host.layout).values() if not key.is_dead}
+
+
+def expected_text(text, host, unicode_input=UnicodeInput.OFF):
+    """Returns what the computer should receive when the user types a text."""
+
+    def expected_character(character):
+        """Same thing for one character."""
+        has_alt_code = host.system == System.WINDOWS and is_windows_1252(character)
+        if unicode_input != UnicodeInput.OFF or has_alt_code or character in _characters_of(host):
+            return character
+        replacement = REPLACEMENTS.get(character, "")
+        return expected_text(replacement, host, unicode_input)
+
+    return "".join(map(expected_character, text))
 
 
 class TypingTestCase(unittest.TestCase):
@@ -37,8 +59,8 @@ class TypingTestCase(unittest.TestCase):
     def assert_typed(self, host, layout, cases, *, program=KEYBOARD, unicode_input=UnicodeInput.OFF, num_lock=True):
         """Plays {name: (script, expected)}, where `expected` is a text or a list of shortcuts.
 
-        A shortcut is (modifiers, character). After each case, nothing may stay pressed and no
-        accent may be pending on the computer.
+        A shortcut is (modifiers, character) as on a PC: on a Mac, Ctrl and Command trade places. After
+        each case, nothing may stay pressed and no accent may be pending on the computer.
         """
         scripts = {name: script for name, (script, _) in cases.items()}
         results = play(host, layout, scripts, program=program, unicode_input=unicode_input, num_lock=num_lock)
@@ -47,6 +69,6 @@ class TypingTestCase(unittest.TestCase):
             with self.subTest(case=name, host=host.name, layout=layout.name, unicode_input=unicode_input.name):
                 wants_text = isinstance(expected, str)
                 self.assertEqual(computer.text, expected if wants_text else "")
-                self.assertEqual(computer.shortcuts, [] if wants_text else expected)
+                self.assertEqual(computer.shortcuts, [] if wants_text else [host.shortcut(*pair) for pair in expected])
                 self.assertEqual((computer.modifiers, computer.keys), (0, frozenset()), "something stays pressed")
                 self.assertIsNone(computer.pending_accent)

@@ -27,6 +27,7 @@
 #include "sync_timer.h"
 #include "transactions.h"
 #include "translator.h"
+#include "user_settings.h"
 
 #define FRAME_TIME 40 // ms
 
@@ -179,7 +180,7 @@ static void run_command(const char *line) {
     } else if (sscanf(line, "T %d", &value) == 1) {
         wait(value);
     } else if (sscanf(line, "H %d", &value) == 1) {
-        translator_set_host(value);
+        translator_set_host((host_t){user_settings()->host.system, value});
     } else if (sscanf(line, "R %d", &value) == 1) {
         receive_layout(value);
     } else if (sscanf(line, "S %98s", name) == 1) {

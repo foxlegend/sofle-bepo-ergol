@@ -15,7 +15,7 @@ from tools.common.paths import X11_KEYSYMS, XKB_FRENCH
 STAR = "★"
 
 # X11 names of the keys, row by row, and the QMK keycodes at the same places.
-_ROWS = {
+KEY_ROWS = {
     "AE": "1 2 3 4 5 6 7 8 9 0 MINS EQL",
     "AD": "Q W E R T Y U I O P LBRC RBRC",
     "AC": "A S D F G H J K L SCLN QUOT",
@@ -28,10 +28,10 @@ BEPO_DEPARTURES = {("KC_MINS", 2): "%", ("KC_MINS", 3): "≠", ("KC_COMM", 3): "
 
 
 @cache
-def _keycodes_by_x11_name():
+def keycodes_by_x11_name():
     """Returns {"AD01": number of KC_Q...}."""
     names = dict(_LONE_KEYS)
-    for row, keys in _ROWS.items():
+    for row, keys in KEY_ROWS.items():
         names |= {f"{row}{rank:02}": key for rank, key in enumerate(keys.split(), 1)}
     return {name: keycode_values()[f"KC_{key}"] for name, key in names.items()}
 
@@ -72,8 +72,8 @@ def _read_layout(name):
     body = XKB_FRENCH.read_text().split(f'xkb_symbols "{name}" {{')[1].split("\n};")[0]
     layout = {}
     for key, levels in re.findall(r"key <(\w+)>[^\n]*?\[([^\[\]]*)\]\s*\}", body):
-        if key in _keycodes_by_x11_name():
-            layout[_keycodes_by_x11_name()[key]] = [_parse_level(level.strip()) for level in levels.split(",")]
+        if key in keycodes_by_x11_name():
+            layout[keycodes_by_x11_name()[key]] = [_parse_level(level.strip()) for level in levels.split(",")]
     return layout
 
 

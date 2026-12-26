@@ -8,7 +8,7 @@ export const ALL_LETTERS = "abcdefghijklmnopqrstuvwxyzéèêëàâçîïôùûœ
 
 /**
  * A gesture of the Navigation layer: which keys to press, besides the thumb that holds the layer.
- * The identifier is what the browser reports, for instance "Ctrl+Shift+ArrowLeft".
+ * The identifier is what the browser reports on a PC, for instance "Ctrl+Shift+ArrowLeft".
  */
 const { navigation } = NAMED_KEYS;
 const SHIFT = navigation.KC_LSFT;
@@ -19,26 +19,26 @@ const MOVES = {
     ArrowRight: [navigation.KC_RGHT],
 };
 const JUMPS = {
-    Home: [navigation.KC_HOME],
-    End: [navigation.KC_END],
+    Home: [navigation.LINE_START],
+    End: [navigation.LINE_END],
     PageUp: [navigation.KC_PGUP],
     PageDown: [navigation.KC_PGDN],
-    "Ctrl+ArrowLeft": [navigation["C(KC_LEFT)"]],
-    "Ctrl+ArrowRight": [navigation["C(KC_RGHT)"]],
+    "Ctrl+ArrowLeft": [navigation.WORD_LEFT],
+    "Ctrl+ArrowRight": [navigation.WORD_RIGHT],
 };
 const DELETIONS = {
     Delete: [navigation.KC_DEL],
     Backspace: [navigation.KC_BSPC],
-    "Ctrl+Backspace": [navigation["C(KC_BSPC)"]],
+    "Ctrl+Backspace": [navigation.ERASE_WORD],
 };
 const SELECTIONS = {
     "Shift+ArrowLeft": [navigation.KC_LEFT, SHIFT],
     "Shift+ArrowRight": [navigation.KC_RGHT, SHIFT],
     "Shift+ArrowDown": [navigation.KC_DOWN, SHIFT],
-    "Shift+Home": [navigation.KC_HOME, SHIFT],
-    "Shift+End": [navigation.KC_END, SHIFT],
-    "Ctrl+Shift+ArrowLeft": [navigation["C(KC_LEFT)"], SHIFT],
-    "Ctrl+Shift+ArrowRight": [navigation["C(KC_RGHT)"], SHIFT],
+    "Shift+Home": [navigation.LINE_START, SHIFT],
+    "Shift+End": [navigation.LINE_END, SHIFT],
+    "Ctrl+Shift+ArrowLeft": [navigation.WORD_LEFT, SHIFT],
+    "Ctrl+Shift+ArrowRight": [navigation.WORD_RIGHT, SHIFT],
 };
 const CLIPBOARD = {
     "Ctrl+z": [navigation.UNDO],
@@ -53,7 +53,8 @@ export const GESTURES = { ...MOVES, ...JUMPS, ...DELETIONS, ...SELECTIONS, ...CL
 
 /** Keys of the Settings layer worth knowing by heart. They are asked by pointing, not by typing. */
 export const SETTINGS_TO_LEARN = [
-    ..."QK_BOOT SET_LAYOUT_BEPO SET_LAYOUT_ERGOL SET_HOST_US SET_HOST_FR SET_HOST_BEPO SET_UNICODE SET_HELP_COLORS".split(" "),
+    ..."QK_BOOT SET_LAYOUT_BEPO SET_LAYOUT_ERGOL SET_SYSTEM_WINDOWS SET_SYSTEM_LINUX SET_SYSTEM_MACOS".split(" "),
+    ..."SET_HOST_US SET_HOST_FR SET_HOST_BEPO SET_UNICODE SET_HELP_COLORS".split(" "),
     ..."RM_TOGG RM_VALU RM_VALD RM_NEXT SET_PINNED_SHEET SET_SCENE".split(" "),
     ..."KC_VOLD KC_MUTE KC_VOLU KC_MPRV KC_MPLY KC_MNXT".split(" "),
 ];

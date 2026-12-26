@@ -4,7 +4,8 @@
 
 Un firmware QMK qui fait taper en **bépo** ou en **Ergo-L** sur **les ordinateurs où l'on ne peut pas
 installer ces dispositions** : un PC de travail verrouillé, un poste partagé, un ordinateur d'école.
-L'ordinateur reste en **US International** ou en **AZERTY**, et c'est le clavier qui traduit.
+Sous **Windows, macOS ou Linux**, l'ordinateur garde sa disposition **US** ou **AZERTY**, et c'est le
+clavier qui traduit.
 
 **[Apprendre sur le site](https://foxlegend.github.io/sofle-bepo-ergol/?lang=fr)** : leçons, jeux et
 fiches à imprimer, en français et en anglais.
@@ -38,7 +39,8 @@ bas).
 ## Ce qu'il sait faire
 
 - **Tous les caractères** du bépo et d'Ergo-L, accents et touches mortes compris.
-- **Trois réglages de PC** : US International, AZERTY, ou bépo là où il est disponible.
+- **Trois systèmes** : Windows, macOS et Linux, chacun en disposition US, en AZERTY, ou en bépo là où il est
+  disponible.
 - **Des couches sous les pouces** : navigation, pavé numérique, symboles, réglages.
 - **Des lumières utiles** : chaque couche a sa couleur, et les touches qui servent s'allument.
 - **Des écrans animés** : aurore, jardin japonais, lucioles, Voie lactée, et un aide-mémoire dès qu'on
@@ -50,8 +52,8 @@ bas).
 
 ## État du projet
 
-Le firmware compile, et des tests automatiques relisent ce qu'il tape sur des ordinateurs simulés, dans
-les trois réglages. **Il n'a pas encore été essayé sur un vrai clavier.** Gardez votre firmware actuel
+Le firmware compile, et des tests automatiques relisent ce qu'il tape sur des ordinateurs Windows, Mac
+et Linux simulés. **Il n'a pas encore été essayé sur un vrai clavier.** Gardez votre firmware actuel
 sous la main.
 
 ## Installer
@@ -62,17 +64,37 @@ sous la main.
    copier le fichier.
 4. Faire de même avec l'autre moitié, avec le même fichier.
 5. Débrancher l'USB, relier les deux moitiés, puis rebrancher l'USB.
-6. Dans Windows, choisir « États-Unis (international) » ou « Français (AZERTY) », puis le dire au
-   clavier : tenir Retour arrière, puis AltGr, et taper B (US) ou É (AZERTY).
+6. Sur l'ordinateur, choisir une de ces dispositions :
+
+   | | US | AZERTY |
+   |---|---|---|
+   | Windows | États-Unis (international) | Français (hérité, AZERTY) |
+   | macOS | ABC, ou américain | Français |
+   | Linux (noms parfois traduits) | English (US, intl., with dead keys) | French (alt.) |
+
+7. Le dire au clavier. Tenir Retour arrière, puis AltGr, et taper :
+   - la 4e touche du haut pour Windows, la 5e pour Linux, la 6e pour un Mac ;
+   - puis B pour US, ou É pour AZERTY.
 
 Pour changer de disposition : tenir Retour arrière, puis AltGr, et taper la 2e touche du haut (bépo) ou
 la 3e (Ergo-L).
 
+## Sur un Mac
+
+- **Ctrl et Commande sont échangées** : la touche Ctrl donne Commande, et la touche Win donne Ctrl. On copie et on colle
+  donc avec les mêmes doigts que sur un PC. Dans un terminal, c'est la touche Win qui interrompt un programme.
+- Début, Fin, les sauts de mot et la capture d'écran envoient les raccourcis du Mac.
+- Si macOS demande le type du clavier, choisir **ANSI**. Sinon `<` et `>` (AZERTY), ou `` ` `` et `~` (US), sortent mal.
+
+Sous Linux, bépo et Ergo-L sont souvent déjà dans la liste des dispositions. Si vous pouvez y choisir bépo, faites-le et
+tapez P dans les réglages : il n'y a plus rien à traduire.
+
 ## Les signes rares
 
-Le français, l'anglais et le code ne demandent rien de plus. Quelques signes rares sont écrits autrement : `<=` pour ≤,
-`>=` pour ≥, `!=` pour ≠, `2` pour ₂, `^4` pour ⁴. Pour obtenir les vrais, et les accents d'autres langues, sans
-installer de logiciel :
+Le français, l'anglais et le code ne demandent rien de plus. Quand l'ordinateur ne peut pas recevoir un signe rare, il est
+écrit autrement : `<=` pour ≤,
+`>=` pour ≥, `!=` pour ≠, `2` pour ₂, `^4` pour ⁴. Pour obtenir les vrais, et les accents d'autres langues, sous
+Windows et sans installer de logiciel :
 
 1. Ouvrir [`enable_unicode_input.reg`](tools/windows/enable_unicode_input.reg), ou lancer dans une invite de commandes :
 
@@ -82,7 +104,8 @@ installer de logiciel :
 3. Tenir Retour arrière, puis AltGr, et taper deux fois O (P en Ergo-L) : l'écran affiche `H`.
 
 Ce n'est pas activé au départ, car tant que Windows n'attend pas ces codes, ils peuvent ouvrir un menu. Certains
-logiciels les ignorent, comme Firefox.
+logiciels les ignorent, comme Firefox. Pour macOS et Linux, voir le
+[guide de la keymap](keyboards/splitkb/aurora/sofle_v2/keymaps/bepo_ergol/README.md#with-unicode-input), en anglais.
 
 ## Les couches
 

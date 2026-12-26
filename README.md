@@ -3,8 +3,8 @@
 **English** | [Français](README.fr.md)
 
 A QMK firmware that types in **bépo** or in **Ergo-L** on **computers where you can't install
-those layouts**: a locked work PC, a shared machine, a school computer. The computer stays in
-**US International** or in **AZERTY**, and the keyboard does the translation.
+those layouts**: a locked work PC, a shared machine, a school computer. On **Windows, macOS or Linux**,
+the computer stays in a **US** layout or in **AZERTY**, and the keyboard does the translation.
 
 **[Learn it on the web site](https://foxlegend.github.io/sofle-bepo-ergol/)**: lessons, games and
 printable sheets, in English and in French.
@@ -30,7 +30,7 @@ The `.uf2` file only suits this hardware. Any other controller needs a new build
 ## What it does
 
 - **Every character** of bépo and Ergo-L, accents and dead keys included.
-- **Three settings for the computer**: US International, AZERTY, or bépo where it is available.
+- **Three systems**: Windows, macOS and Linux, each in a US layout, in AZERTY, or in bépo where it is available.
 - **Layers under the thumbs**: navigation, number pad, symbols, settings.
 - **Lights that help**: each layer has its color, and the useful keys light up.
 - **Animated screens**: aurora, Japanese garden, fireflies, Milky Way, and a cheat sheet as soon as
@@ -42,8 +42,8 @@ The `.uf2` file only suits this hardware. Any other controller needs a new build
 
 ## Status
 
-The firmware compiles, and automatic tests read what it types on simulated computers, in the three
-settings. **It has not been tried on a real keyboard yet.** Keep your current firmware at hand.
+The firmware compiles, and automatic tests read what it types on simulated Windows, Mac and Linux
+computers. **It has not been tried on a real keyboard yet.** Keep your current firmware at hand.
 
 ## Install
 
@@ -53,11 +53,23 @@ settings. **It has not been tried on a real keyboard yet.** Keep your current fi
    file to it.
 4. Do the same with the other half and the same file.
 5. Unplug USB, connect the halves, then plug USB back in.
-6. In Windows, choose “United States-International” or “French (AZERTY)”, then tell the keyboard:
-   hold Backspace, then AltGr, and tap B (US) or É (AZERTY).
+6. On the computer, choose one of these layouts:
+
+   | | US | AZERTY |
+   |---|---|---|
+   | Windows | United States-International | French (Legacy, AZERTY) |
+   | macOS | ABC, or U.S. | French |
+   | Linux | English (US, intl., with dead keys) | French (alt.) |
+
+7. Tell the keyboard. Hold Backspace, then AltGr, and tap:
+   - the fourth key of the top row for Windows, the fifth for Linux, the sixth for a Mac;
+   - then B for US, or É for AZERTY.
 
 To change what you type: hold Backspace, then AltGr, and tap the second key of the top row (bépo) or
 the third one (Ergo-L).
+
+On a Mac, [Ctrl and Command trade places](keyboards/splitkb/aurora/sofle_v2/keymaps/bepo_ergol/README.md#windows-macos-linux),
+so that the same fingers copy and paste everywhere.
 
 Nothing else is needed for French, English and code. A few rare signs are written with plain ones, `<=` for ≤, unless
 you turn on [Unicode input](keyboards/splitkb/aurora/sofle_v2/keymaps/bepo_ergol/README.md#with-unicode-input).

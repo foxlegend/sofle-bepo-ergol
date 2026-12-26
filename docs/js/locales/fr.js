@@ -24,7 +24,7 @@ export const FRENCH = withNoBreakSpaces({
     },
     home: {
         title: 'Taper en bépo ou en <span class="nowrap">Ergo-L</span> là où on ne peut pas les installer',
-        lead: "L’ordinateur reste en US International ou en AZERTY. C’est le clavier qui traduit chaque touche : il n’y a rien à installer.",
+        lead: "Windows, Mac ou Linux : l’ordinateur garde sa disposition US ou AZERTY. C’est le clavier qui traduit chaque touche : il n’y a rien à installer.",
         train: "Commencer l’entraînement",
         source: "Firmware et code source",
         demo: "Le clavier, ses lumières et ses deux écrans pendant la frappe",
@@ -48,7 +48,7 @@ export const FRENCH = withNoBreakSpaces({
             ["Vous appuyez sur une touche", "Le clavier sait quel caractère elle porte en bépo ou en Ergo-L."],
             [
                 "Il cherche un chemin",
-                "Une touche de la disposition du PC, une touche morte ou un code Alt : ce qui donne ce caractère-là sur ce PC.",
+                "Une touche de la disposition du PC, une touche morte ou un code : ce qui donne ce caractère-là sur ce PC.",
             ],
             [
                 "L’ordinateur voit une frappe ordinaire",
@@ -66,7 +66,7 @@ export const FRENCH = withNoBreakSpaces({
         printBepo: "Aide-mémoire bépo (PDF)",
         printErgol: "Aide-mémoire Ergo-L (PDF)",
         aiTitle: "Fait avec une IA",
-        ai: "Claude, l’IA d’Anthropic, a écrit le firmware, les tests, les images et ce site, guidé par la personne qui tape sur ce clavier. Le firmware est testé sur un PC simulé, dans chaque disposition. Il n’a pas encore été essayé sur un vrai clavier.",
+        ai: "Claude, l’IA d’Anthropic, a écrit le firmware, les tests, les images et ce site, guidé par la personne qui tape sur ce clavier. Le firmware est testé sur des ordinateurs Windows, Mac et Linux simulés, dans chaque disposition. Il n’a pas encore été essayé sur un vrai clavier.",
     },
     trainer: {
         lessons: "Leçons",
@@ -165,7 +165,10 @@ export const FRENCH = withNoBreakSpaces({
             QK_BOOT: "Mode flash",
             SET_LAYOUT_BEPO: "Taper en bépo",
             SET_LAYOUT_ERGOL: "Taper en Ergo-L",
-            SET_HOST_US: "PC réglé en US International",
+            SET_SYSTEM_WINDOWS: "Ordinateur sous Windows",
+            SET_SYSTEM_LINUX: "Ordinateur sous Linux",
+            SET_SYSTEM_MACOS: "Mac",
+            SET_HOST_US: "PC réglé en disposition US",
             SET_HOST_FR: "PC réglé en AZERTY",
             SET_HOST_BEPO: "PC réglé en bépo",
             SET_UNICODE: "Choisir la saisie Unicode",

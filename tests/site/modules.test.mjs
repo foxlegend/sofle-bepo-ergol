@@ -12,7 +12,7 @@ const { COURSES, GESTURES, SETTINGS_TO_LEARN } = await import("../../docs/js/dat
 const { CODE_LINES, CODE_TOKENS, NUMBER_PAD_TOKENS, NUMBERS, OTHER_SIGNS, PAIRS, SENTENCES } = await import("../../docs/js/data/texts.js");
 const { WORDS } = await import("../../docs/js/data/words.js");
 const { makeExerciseText, wordsWith } = await import("../../docs/js/exercise-texts.js");
-const { ErgolEmulator, isBepoReflex, laneOf, NUMBER_PAD_STROKES, strokesOf } = await import("../../docs/js/keymap.js");
+const { ErgolEmulator, identifyGesture, isBepoReflex, laneOf, NUMBER_PAD_STROKES, strokesOf } = await import("../../docs/js/keymap.js");
 const { ENGLISH } = await import("../../docs/js/locales/en.js");
 const { FRENCH } = await import("../../docs/js/locales/fr.js");
 
@@ -76,6 +76,29 @@ test("the emulator turns a plain keyboard into Ergo-L", () => {
     assert.equal(type(keyEvent("KeyA", { shiftKey: true })), "A");
     assert.equal(type(keyEvent("KeyO"), keyEvent("Space")), "'");
     assert.equal(emulator.convert(keyEvent("ArrowLeft")), undefined);
+});
+
+test("on a Mac, Option chooses the signs of the emulator", () => {
+    const optionA = { ...keyEvent("KeyA"), altKey: true };
+    assert.equal(new ErgolEmulator().convert(optionA, true), "{");
+    assert.equal(new ErgolEmulator().convert(optionA, false), undefined); // Alt + A is a shortcut on a PC
+});
+
+test("a Mac makes the same gestures with other shortcuts", () => {
+    const onMac = {
+        Home: { metaKey: true, key: "ArrowLeft" },
+        "Shift+End": { metaKey: true, shiftKey: true, key: "ArrowRight" },
+        "Ctrl+ArrowLeft": { altKey: true, key: "ArrowLeft" },
+        "Ctrl+Shift+ArrowRight": { altKey: true, shiftKey: true, key: "ArrowRight" },
+        "Ctrl+Backspace": { altKey: true, key: "Backspace" },
+        "Ctrl+c": { metaKey: true, key: "c" },
+        ArrowUp: { key: "ArrowUp" },
+    };
+    for (const [gesture, event] of Object.entries(onMac)) {
+        assert.equal(identifyGesture(event, true), gesture);
+        assert.ok(gesture in GESTURES, gesture);
+    }
+    assert.equal(identifyGesture({ ctrlKey: true, shiftKey: true, key: "ArrowLeft" }, false), "Ctrl+Shift+ArrowLeft");
 });
 
 test("bépo reflexes are recognized", () => {

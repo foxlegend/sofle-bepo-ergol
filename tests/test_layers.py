@@ -4,10 +4,10 @@
 import itertools
 
 from tools.common.keymap_file import find_key
-from tools.common.simulator import press, release, reports, run, tap, wait
+from tools.common.simulator import reports, run, tap, wait
 
-from .support.computer import Host
-from .support.typing_test_case import FOREIGN_HOSTS, TypingTestCase
+from .support.computer import FOREIGN_HOSTS, Host
+from .support.typing_test_case import TypingTestCase, expected_text
 from .support.typist import (
     ALT,
     ALTGR,
@@ -112,6 +112,6 @@ class NumberPadTest(TypingTestCase):
         """A pending accent also applies to the characters of the layer."""
         user = Typist(Layout.BEPO)
         two = find_key("NUMBERS", "FIXED('2')")
-        script = user.type("dead_circumflex") + user.press(NUMBERS) + wait(250) + press(two) + release(two)
+        script = user.type("dead_circumflex") + user.press(NUMBERS) + wait(250) + tap(two) + user.release(NUMBERS)
         for host in FOREIGN_HOSTS:
-            self.assert_typed(host, Layout.BEPO, {"^ then 2": (script + user.release(NUMBERS), "²")})
+            self.assert_typed(host, Layout.BEPO, {"^ then 2": (script, expected_text("²", host))})

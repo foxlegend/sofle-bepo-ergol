@@ -9,6 +9,7 @@ from tools.common.simulator import KEYBOARD, KEYBOARD_WITH_HOME_ROW_MODS, LONG_P
 
 from .support.computer import SHIFT as SHIFT_BITS
 from .support.computer import Host
+from .support.session import settings_script
 from .support.typist import SHIFT, SPACE, THUMB_SHIFT, Layout, Typist, keycode
 
 FORGOTTEN = 2200  # ms: more than ONESHOT_TIMEOUT
@@ -24,11 +25,11 @@ def shift_of_each_key(sent):
 class ThumbShiftTest(unittest.TestCase):
     """The rules added by thumb_shift.c, whatever the computer, the layout and the options."""
 
-    def for_each_setup(self):
+    def for_each_setup(self, hosts=Host):
         """Yields (typist, function that runs a script and returns its reports)."""
-        for program, host, layout in itertools.product((KEYBOARD, KEYBOARD_WITH_HOME_ROW_MODS), Host, Layout):
+        for program, host, layout in itertools.product((KEYBOARD, KEYBOARD_WITH_HOME_ROW_MODS), hosts, Layout):
             with self.subTest(program=program, host=host.name, layout=layout.name):
-                setup = f"H {host:d}\nD {layout:d}\nN 1\n#start\n"
+                setup = settings_script(host, layout) + "N 1\n#start\n"
 
                 def play(script, program=program, setup=setup):
                     lines = run(program, setup + script)
@@ -72,8 +73,8 @@ class ThumbShiftTest(unittest.TestCase):
             self.assertEqual([report for report in sent if report[1]], [(0, [keycode("KC_SPACE")])])
 
     def test_held_shift_gives_a_no_break_space(self):
-        """Holding Shift is deliberate."""
-        for typist, play in self.for_each_setup():
+        """Holding Shift is deliberate. Only US International on Linux lacks this space."""
+        for typist, play in self.for_each_setup([host for host in Host if host != Host.LINUX_US]):
             sent = play(typist.hold(THUMB_SHIFT, typist.tap(SPACE)))
             self.assertNotIn((0, [keycode("KC_SPACE")]), sent)
             self.assertEqual(sent[-1], (0, []), "something stays pressed")

@@ -27,10 +27,12 @@ A key press goes through these modules, from top to bottom:
 | `translator.c` | turns key presses into characters: levels, accents, shortcuts |
 | `thumb_shift.c`, `custom_keycodes.c` | the tapped Shift, and our own keycodes |
 | `layouts.c`, `dead_keys.c` | the characters of bépo and Ergo-L, and what accents give |
-| `character_sender.c`, `replacements.c` | finds how to produce a character on the computer, and sends it |
-| `host_layouts.c` | the layouts of the computer |
+| `typing_method.c`, `replacements.c` | chooses how to produce a character on the computer |
+| `character_sender.c` | presses the keys that produce it |
+| `host_layouts.c` | the layouts of the computer, for each system |
+| `editing_keys.c` | the shortcuts that a Mac does its own way |
 | `auto_repeat.c` | repeats what the computer can't repeat |
-| `user_settings.c` | the saved choices |
+| `setting_keys.c`, `user_settings.c` | the Settings layer, and the saved choices |
 
 The lights and screens only look at a snapshot of the keyboard, shared by both halves:
 
@@ -50,12 +52,13 @@ The type `character_t` is the common language of all these modules: a Unicode ch
 Linux, with gcc, Python 3.12, PyYAML, Pillow, `rsvg-convert`, Node 22, and the X.Org data used as a reference.
 On Ubuntu or Debian:
 
-    sudo apt install gcc libx11-data x11proto-dev xkb-data librsvg2-bin fonts-inter python3-yaml python3-pil
-    tools/fetch_sources.sh   # QMK, Ergo-L and kalamine, at the versions that were checked
+    sudo apt install gcc libx11-data x11proto-dev xkb-data libxkbcommon0 librsvg2-bin fonts-inter python3-yaml python3-pil
+    tools/fetch_sources.sh   # QMK, Ergo-L, kalamine and the layouts of macOS, at the versions that were checked
     tests/run.sh             # builds the simulators, and runs the tests
 
 The real firmware is compiled for the PC with the real sources of QMK. A simulated computer reads its USB
-reports and writes the text. The expected characters come from X.Org's own description of bépo and Ergo-L, not
+reports and writes the text. Linux is simulated with `libxkbcommon`, the library that real desktops use; Windows and
+macOS from published lists of their characters. The expected characters come from X.Org's own description of bépo and Ergo-L, not
 from our tables. The simulators are built with sanitizers: any illegal memory access fails the tests.
 
 The site, in Google Chrome:

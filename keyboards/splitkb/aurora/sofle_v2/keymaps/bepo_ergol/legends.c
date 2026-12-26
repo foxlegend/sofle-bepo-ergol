@@ -3,12 +3,15 @@
 
 #include QMK_KEYBOARD_H
 #include "dead_keys.h"
+#include "icons.h"
 #include "layouts.h"
-#include "replacements.h"
+#include "typing_method.h"
 
 /** Tells whether the computer can receive a character with the current settings. */
 static bool can_be_sent(character_t c, const keyboard_status_t *status) {
-    return status->unicode_input != UNICODE_INPUT_OFF || replacement_for(c) || windows_1252_code(c) || host_find_key(status->host, c);
+    const host_t    host = {status->host_system, status->host_layout};
+    host_sequence_t keys;
+    return choose_typing_method(host, status->unicode_input, c, &keys) != METHOD_NONE;
 }
 
 /** Returns the sign to draw for a dead key. Horn and hook only exist attached to a letter. */
@@ -54,6 +57,10 @@ legend_t legend_of_key(uint8_t keycode, uint8_t extra_mods, const keyboard_statu
     }
     if (!can_be_sent(c, status)) return (legend_t){LEGEND_UNREACHABLE, c};
     return (legend_t){after_star ? LEGEND_ACCENTED : LEGEND_PLAIN, c};
+}
+
+character_t legend_of_gui(const keyboard_status_t *status) {
+    return status->host_system == SYSTEM_MACOS ? ICON_COMMAND : ICON_GUI;
 }
 
 character_t legend_of_pending_accent(const keyboard_status_t *status) {

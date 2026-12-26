@@ -19,7 +19,7 @@ flags="-std=gnu11 -funsigned-char -fshort-enums -fcommon -g -fsanitize=address,u
 # What QMK's own build would define for this keyboard.
 defines='-DMATRIX_ROWS=10 -DMATRIX_COLS=6 -DQMK_KEYBOARD_H="fake_keyboard.h" -DQMK_KEYBOARD="test" -DQMK_KEYMAP="test"
   -DPRODUCT="test" -DMANUFACTURER="test" -DDEVICE_VER=1 -DVENDOR_ID=1 -DPRODUCT_ID=1 -DEEPROM_TEST_HARNESS
-  -DEEPROM_ENABLE -DEXTRAKEY_ENABLE -DMAX_DEFERRED_EXECUTORS=1 -DDEBOUNCE=5 -DSEND_STRING_ENABLE'
+  -DEEPROM_ENABLE -DEXTRAKEY_ENABLE -DMAX_DEFERRED_EXECUTORS=1 -DDEBOUNCE=5 -DSEND_STRING_ENABLE -DMAGIC_ENABLE'
 display_defines='-DSPLIT_KEYBOARD -DOLED_ENABLE -DRGB_MATRIX_ENABLE -DRGB_MATRIX_LED_COUNT=70
   -DRGB_MATRIX_SPLIT={35,35} -DRGB_MATRIX_WS2812 -DOLED_MATRIX_SIZE=512'
 
@@ -35,7 +35,7 @@ includes="$includes -include $keymap/config.h -include keymap_introspection_stub
 
 qmk_sources=
 for source in quantum/keymap_introspection quantum/process_keycode/process_oneshot \
-    quantum/process_keycode/process_quantum quantum/process_keycode/process_default_layer quantum/action \
+    quantum/process_keycode/process_quantum quantum/process_keycode/process_default_layer quantum/process_keycode/process_magic quantum/action \
     quantum/action_layer quantum/action_tapping quantum/action_util quantum/keymap_common quantum/keycode_config \
     quantum/quantum quantum/eeconfig quantum/bitwise quantum/nvm/eeprom/nvm_eeconfig quantum/logging/debug \
     platforms/test/eeprom platforms/test/timer platforms/timer tmk_core/protocol/usb_device_state \

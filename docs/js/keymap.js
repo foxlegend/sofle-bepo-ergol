@@ -57,6 +57,20 @@ export function isBepoReflex(typed, expected) {
     return LAYOUTS.ergol.levels[key]?.[level] === typed;
 }
 
+/** Tells whether the page is open on a Mac, where shortcuts are different. */
+export const IS_MAC = /Mac/.test(globalThis.navigator?.platform ?? "");
+
+/** What Command + an arrow means on a Mac. */
+const COMMAND_JUMPS = { ArrowLeft: "Home", ArrowRight: "End" };
+
+/** Names what the browser received in the same way as GESTURES, that is, like a PC. */
+export function identifyGesture(event, onMac = IS_MAC) {
+    const jump = onMac && event.metaKey ? COMMAND_JUMPS[event.key] : undefined;
+    const key = jump ?? (event.key.length === 1 ? event.key.toLowerCase() : event.key);
+    const actsAsCtrl = event.ctrlKey || (onMac && (event.metaKey || event.altKey));
+    return (actsAsCtrl && !jump ? "Ctrl+" : "") + (event.shiftKey ? "Shift+" : "") + key;
+}
+
 /**
  * Turns any plain keyboard into an Ergo-L one, for people who train without the Sofle. It
  * remembers ★ between two keys.
@@ -70,8 +84,9 @@ export class ErgolEmulator {
      * @returns the character to type, "" when there is nothing to type yet, or undefined when the
      * event should be left to the browser
      */
-    convert(event) {
-        const altgr = event.getModifierState("AltGraph") || (event.ctrlKey && event.altKey);
+    convert(event, onMac = IS_MAC) {
+        const isOption = onMac && event.altKey && !event.metaKey && !event.ctrlKey;
+        const altgr = event.getModifierState("AltGraph") || (event.ctrlKey && event.altKey) || isOption;
         const isShortcut = (event.ctrlKey || event.metaKey || event.altKey) && !altgr;
         const key = BROWSER_CODES[event.code];
         if (isShortcut || key === undefined) return undefined;

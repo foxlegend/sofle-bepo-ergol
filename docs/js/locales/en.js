@@ -17,7 +17,7 @@ export const ENGLISH = {
     },
     home: {
         title: 'Type in bépo or <span class="nowrap">Ergo-L</span> on computers where you can’t install them',
-        lead: "The computer stays in US International or AZERTY. The keyboard itself translates every key: there is nothing to install.",
+        lead: "Windows, Mac or Linux: the computer keeps its US or AZERTY layout. The keyboard itself translates every key: there is nothing to install.",
         train: "Start training",
         source: "Firmware and source code",
         demo: "The keyboard, its lights and its two screens while someone types",
@@ -41,7 +41,7 @@ export const ENGLISH = {
             ["You press a key", "The keyboard knows which character it bears in bépo or in Ergo-L."],
             [
                 "It looks for a way",
-                "A key of the computer’s layout, a dead key, or an Alt code: whatever gives that character there.",
+                "A key of the computer’s layout, a dead key, or a code: whatever gives that character there.",
             ],
             ["The computer sees plain typing", "Accents, code and French punctuation come out right, in every program."],
         ],
@@ -56,7 +56,7 @@ export const ENGLISH = {
         printBepo: "Bépo cheat sheet (PDF)",
         printErgol: "Ergo-L cheat sheet (PDF)",
         aiTitle: "Made with an AI",
-        ai: "Claude, Anthropic’s AI, wrote the firmware, the tests, the images and this site, guided by the person who types on the keyboard. The firmware is tested on a simulated PC, in every layout. It has not been tried on a real keyboard yet.",
+        ai: "Claude, Anthropic’s AI, wrote the firmware, the tests, the images and this site, guided by the person who types on the keyboard. The firmware is tested on simulated Windows, Mac and Linux computers, in every layout. It has not been tried on a real keyboard yet.",
     },
     trainer: {
         lessons: "Lessons",
@@ -155,7 +155,10 @@ export const ENGLISH = {
             QK_BOOT: "Flash mode",
             SET_LAYOUT_BEPO: "Type in bépo",
             SET_LAYOUT_ERGOL: "Type in Ergo-L",
-            SET_HOST_US: "The PC uses US International",
+            SET_SYSTEM_WINDOWS: "The computer runs Windows",
+            SET_SYSTEM_LINUX: "The computer runs Linux",
+            SET_SYSTEM_MACOS: "The computer is a Mac",
+            SET_HOST_US: "The PC uses a US layout",
             SET_HOST_FR: "The PC uses AZERTY",
             SET_HOST_BEPO: "The PC uses bépo",
             SET_UNICODE: "Choose the Unicode input",

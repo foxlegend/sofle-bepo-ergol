@@ -197,12 +197,14 @@ LIGHT_NOTES = {
 LAYER_FOOTERS = {
     "en": [
         "*Select a word*: hold Backspace, then Shift + word →.   *Switch windows*: Alt (right thumb) + Tab ({tab}).",
-        "*Flash* stops the keyboard until it gets a firmware. Pressed by mistake: unplug it, plug it back in.",
+        "*Flash* stops the keyboard until it gets a firmware. Pressed by mistake: unplug it, plug it back in.   "
+        "*On a Mac*, Ctrl gives Command, and Win gives Ctrl.",
     ],
     "fr": [
         "*Sélectionner un mot* : tenir Retour arrière, puis Maj + mot →.   "
         "*Changer de fenêtre* : Alt (pouce droit) + Tab ({tab}).",
-        "*Flash* arrête le clavier en attendant un firmware. Touché par erreur : débranchez, rebranchez.",
+        "*Flash* arrête le clavier en attendant un firmware. Touché par erreur : débranchez, rebranchez.   "
+        "*Sur Mac*, Ctrl fait Cmd, et Win fait Ctrl.",
     ],
 }
 

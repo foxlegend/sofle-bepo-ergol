@@ -1,13 +1,14 @@
 # Guide of the `bepo_ergol` keymap
 
-The computer stays in US International or in AZERTY. The keyboard sends the key presses that give the
-right character there, whether you type in bépo or in Ergo-L.
+The computer stays in a US layout or in AZERTY, on Windows, macOS or Linux. The keyboard sends the key presses
+that give the right character there, whether you type in bépo or in Ergo-L.
 
 Installing it is described in the [main README](../../../../../../README.md).
 
 - [Coming from a TypeMatrix 2030](#coming-from-a-typematrix-2030)
 - [Thumbs and layers](#thumbs-and-layers)
 - [Settings](#settings)
+- [Windows, macOS, Linux](#windows-macos-linux)
 - [Lights](#lights)
 - [Screens](#screens)
 - [Ergo-L](#ergo-l)
@@ -69,14 +70,41 @@ Hold Backspace, then AltGr. Every choice is saved. The keys below are named afte
 |---|---|---|
 | `"` | `SET_LAYOUT_BEPO` | type in bépo |
 | `«` | `SET_LAYOUT_ERGOL` | type in Ergo-L |
-| B | `SET_HOST_US` | the computer uses US International (at first start) |
+| `»` | `SET_SYSTEM_WINDOWS` | the computer runs Windows (at first start) |
+| `(` | `SET_SYSTEM_LINUX` | the computer runs Linux |
+| `)` | `SET_SYSTEM_MACOS` | the computer is a Mac |
+| B | `SET_HOST_US` | the computer uses a US layout (at first start) |
 | É | `SET_HOST_FR` | the computer uses AZERTY |
 | P | `SET_HOST_BEPO` | the computer uses bépo |
-| O | `SET_UNICODE` | Unicode input: off, WinCompose (`W`), Windows codes (`H`) |
+| O | `SET_UNICODE` | Unicode input: off, codes of the system (`H`) and, on Windows, WinCompose (`W`) |
 | È | `SET_HELP_COLORS` | help colors, or the usual RGB effects |
 | `,` | `SET_PINNED_SHEET` | cheat sheet always on the screens, or on demand |
 | K | `SET_SCENE` | next animated scene |
 | `$` | `QK_BOOT` | prepares this half for a new firmware |
+
+## Windows, macOS, Linux
+
+Tell the keyboard which system it is plugged into, then which layout is set there. These are the ones it expects:
+
+| | US (key B) | AZERTY (key É) |
+|---|---|---|
+| Windows | United States-International | French (Legacy, AZERTY) |
+| macOS | ABC, or U.S. | French |
+| Linux | English (US, intl., with dead keys) | French (alt.) |
+
+They all come with the system. Another variant, such as plain “French” on Linux, puts some signs elsewhere.
+
+**On a Mac**
+
+- Ctrl and Command trade places, so that the same fingers copy and paste everywhere: the Ctrl key gives Command,
+  the Win key gives Ctrl. In a terminal, use the Win key to interrupt a program. Alt gives Option.
+- The keys of the Navigation layer send what a Mac expects: Command + arrow for the start and end of the line, Option +
+  arrow for words, Command + Shift + 5 for a screenshot.
+- When macOS asks for the type of the keyboard, choose **ANSI**. With another type, `` ` `` and `~` (US), or `<` and `>`
+  (AZERTY), come out wrong.
+
+**On Linux**, bépo and Ergo-L are often in the list of layouts already. If you may choose bépo there, do so, and tap P:
+nothing needs translating any more.
 
 ## Lights
 
@@ -96,8 +124,8 @@ Hold Backspace, then AltGr. Every choice is saved. The keys below are named afte
 After an accent, only the letters that can take it pulse in orange.
 
 The light underneath tells the mode: cyan for Navigation, green for Numbers, orange for AltGr or an accent,
-yellow for Shift, red for Caps Lock, white for Settings. At rest it tells the computer's layout: blue for US
-International, white for AZERTY, purple for bépo.
+yellow for Shift, red for Caps Lock, white for Settings. At rest it tells the computer's layout: blue for US,
+white for AZERTY, purple for bépo.
 
 ![Lights in bépo](../../../../../../docs/images/en/lights-bepo.png)
 
@@ -142,13 +170,14 @@ already types in the new layout.
 
 1. The key of the computer's layout that bears the character (é, «, €...);
 2. otherwise one of its dead keys, then the letter (ê, à...);
-3. otherwise the code Alt + 0nnn (œ, …, –, —, “ ”, no-break space, É in AZERTY);
-4. otherwise Unicode input, if you turned it on: ≠ ≤ ≥ ₂ ⁴ ā ő ş ẞ α ₿...
+3. otherwise, on Windows, the code Alt + 0nnn (œ, …, –, —, “ ”, no-break space, É in AZERTY);
+4. otherwise Unicode input, if you turned it on: ₂ ⁴ ā ő ş ẞ α ₿...
 5. otherwise plain characters that mean the same.
 
 ### Without Unicode input
 
-This is how the keyboard starts, and French, English and code need nothing more. Rare signs are replaced:
+This is how the keyboard starts, and French, English and code need nothing more. The signs that the computer can't
+receive are replaced. On Windows:
 
 | Sign | Sent | | Sign | Sent |
 |---|---|---|---|---|
@@ -156,14 +185,17 @@ This is how the keyboard starts, and French, English and code need nothing more.
 | − ′ ″ | `-` `'` `"` | | ⁰, ⁴ to ⁹ | `^0`, `^4` to `^9` |
 | ĳ Ĳ ẞ | `ij` `IJ` `SS` | | narrow no-break space | no-break space |
 
-Letters with the accents of other languages (ā, ő), Greek and rare currencies send nothing: losing an accent can
+macOS and Linux have ≤ ≥ ≠ or some superscripts on their keys: then the real sign is sent. Conversely, Linux in US
+International lacks … – — and the no-break space: it gets `...` `-` `--` and an ordinary space.
+
+Letters with the accents of other languages (ā, ő), Greek and rare currencies send nothing when the computer lacks them: losing an accent can
 change a word without anybody noticing.
 
 ### With Unicode input
 
-Two ways to turn it on, chosen with the O key of the Settings layer (P in Ergo-L):
+It is chosen with the O key of the Settings layer (P in Ergo-L). The screens show the choice.
 
-- **Windows codes (`H`)**, no program to install. Windows ignores these codes until you allow them, once, for your
+- **Windows, codes (`H`)**, no program to install. Windows ignores these codes until you allow them, once, for your
   account: open [`enable_unicode_input.reg`](../../../../../../tools/windows/enable_unicode_input.reg), or run this
   in a command prompt. Then log out and back in.
 
@@ -172,9 +204,14 @@ Two ways to turn it on, chosen with the O key of the Settings layer (P in Ergo-L
   Then tap the O key twice, until the screens show `H`. The keyboard can't do it by itself: as long as Windows
   does not expect these codes, they may open a menu. This is why they are off at first. Some programs ignore them,
   Firefox for instance.
-- **WinCompose (`W`)**, more reliable where it is installed. In its settings, choose **Scroll Lock** as the
+- **Windows, WinCompose (`W`)**, more reliable where it is installed. In its settings, choose **Scroll Lock** as the
   Compose key, not right Alt, which is AltGr. Only use it where WinCompose runs: elsewhere the sequence would be
   typed in clear and end with **Enter**, which may send a message.
+- **macOS (`H`)**: in the settings of the Mac, add the input source **Unicode Hex Input** and select it. It is a US
+  layout, so this choice only exists with the US setting. It needs macOS 13.3 or later, where a bug that prevented à was
+  fixed. Option + arrow may stop working in some programs: go back to ABC if you miss it.
+- **Linux (`H`)**: Ctrl + Shift + U, then the code. It works on desktops that use IBus, such as GNOME, and in GTK programs.
+  Elsewhere the code would be typed in clear.
 
 ## Limits
 

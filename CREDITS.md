@@ -13,6 +13,8 @@ depends on.
   **[Red Hat Display, Text and Mono](https://github.com/RedHatOfficial/RedHatFont)**: fonts of the web site. SIL
   Open Font License 1.1.
 - **X.Org**: Compose tables, for the horn and hook of bépo, and the reference of the tests.
+- **[CLDR](https://cldr.unicode.org)**, by Unicode: description of the layouts of macOS, used by the tests. Unicode
+  License. **[libxkbcommon](https://xkbcommon.org)** runs the layouts of Linux in the tests.
 - The place of W comes from the keymap that schodet shared on the bépo forum.
 - **Claude**, Anthropic's AI, wrote the code and the documentation.
 

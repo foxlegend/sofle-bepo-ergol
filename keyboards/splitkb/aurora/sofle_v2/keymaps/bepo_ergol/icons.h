@@ -30,5 +30,6 @@ enum icon {
     ICON_MUTE,
     ICON_SETTINGS,
     ICON_FLASH,
+    ICON_COMMAND,     // ⌘, on a Mac
     ICON_EDGE_COLUMN, // marks the outer column on the cheat sheet
 };

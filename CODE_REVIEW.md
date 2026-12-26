@@ -111,15 +111,15 @@ Source: Clean Architecture — Common Closure Principle.
 Consequence: a scene could not be understood, or compiled, alone.
 Remedy: one file per scene, behind the small interface of `scenes/scene.h`.
 
+**R2 Change Propagation — The translator also applied the settings (Suggestion)**
+Symptom: `translator.c` handled the keys of the Settings layer next to the typing rules.
+Source: Refactoring — Divergent Change.
+Consequence: a new setting touched the file where mistakes cost the most.
+Remedy: `setting_keys.c`, when the choice of the system brought the settings to twelve.
+
 ## What remains
 
 ### 🟢 Suggestion
-
-**R2 Change Propagation — The translator also applies the settings (Suggestion)**
-Symptom: `translator.c` handles the keys of the Settings layer next to the typing rules.
-Source: Refactoring — Divergent Change.
-Consequence: a new setting touches the file where mistakes cost the most.
-Remedy: move `apply_setting_key()` to its own module when a tenth setting comes.
 
 **R5 Dependency Disorder — Exercises keep their state in the module (Suggestion)**
 Symptom: `typing-exercise.js`, `gesture-exercise.js` and `games.js` hold their state in module variables.

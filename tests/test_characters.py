@@ -7,9 +7,9 @@ from tools.common.keymap_file import find_key
 from tools.common.paths import ERGOL
 from tools.common.simulator import tap
 
-from .support.computer import Host, UnicodeInput, is_windows_1252
+from .support.computer import FOREIGN_HOSTS, Host, HostLayout
 from .support.reference_layouts import STAR, standard_bepo
-from .support.typing_test_case import FOREIGN_HOSTS, TypingTestCase, expected_text
+from .support.typing_test_case import EVERY_SETTING, FOREIGN_SETTINGS, TypingTestCase, expected_text
 from .support.typist import NAVIGATION, NUMBERS, SHIFT, Layout, Typist
 
 # Characters of standard bépo that this keyboard has on another layer: {character: (layer key, layer, keycode)}.
@@ -19,6 +19,9 @@ BEPO_CHARACTERS_ON_LAYERS = {
     "′": (NUMBERS, "NUMBERS", "FIX_PRIME"),
     "″": (NUMBERS, "NUMBERS", "FIX_DOUBLE_PRIME"),
 }
+
+# What French has beyond ASCII.
+FRENCH = "éèêëàâçîïôùûüœæÉÈÊÀÇŒ«»’€"
 
 PANGRAM = (
     "Dès Noël, où un zéphyr haï me vêt de glaçons würmiens, je dîne d’exquis rôtis de bœuf au kir, à l’aÿ d’âge "
@@ -37,7 +40,7 @@ class CharactersTest(TypingTestCase):
 
     def test_every_place_of_both_layouts(self):
         """Each key gives the character of the official layout, at every level."""
-        for layout, host, unicode_input in itertools.product(Layout, Host, UnicodeInput):
+        for layout, (host, unicode_input) in itertools.product(Layout, EVERY_SETTING):
             typist = Typist(layout)
             cases = {
                 f"key {keycode} level {level}": (
@@ -61,7 +64,7 @@ class CharactersTest(TypingTestCase):
     def test_bepo_characters_on_layers(self):
         """The characters that had no room on the base layer are on the layers."""
         typist = Typist(Layout.BEPO)
-        for host, unicode_input in itertools.product(FOREIGN_HOSTS, UnicodeInput):
+        for host, unicode_input in FOREIGN_SETTINGS:
             cases = {
                 character: (
                     typist.hold(layer_key, tap(find_key(layer, name))),
@@ -75,8 +78,8 @@ class CharactersTest(TypingTestCase):
             self.assert_typed(host, Layout.BEPO, cases, unicode_input=unicode_input)
 
     def test_replacements(self):
-        """Without Unicode input, a rare sign is written with plain ones. An accented letter never loses its accent."""
-        for host in FOREIGN_HOSTS:
+        """On Windows, a rare sign is written with plain ones. An accented letter never loses its accent."""
+        for host in (Host.WINDOWS_US, Host.WINDOWS_AZERTY):
             bepo, ergol = Typist(Layout.BEPO), Typist(Layout.ERGOL)
             in_bepo = {
                 c: (bepo.type("x") + bepo.type(c) + bepo.type("0"), f"x{t}0") for c, t in (("≤", "<="), ("≠", "!="))
@@ -86,10 +89,23 @@ class CharactersTest(TypingTestCase):
             self.assert_typed(host, Layout.BEPO, in_bepo)
             self.assert_typed(host, Layout.ERGOL, in_ergol)
 
+    def test_what_french_needs(self):
+        """French needs no replacement and no Unicode input, except … – — on a Linux set to US International."""
+        for host in FOREIGN_HOSTS:
+            for layout in Layout:
+                user = Typist(layout)
+                cases = {
+                    c: ("".join(user.type_place(*place) for place in user.spell(c)), c)
+                    for c in "éèêëàâçîïôùûüœæÉÈÊÀÇŒ«»’€"
+                }
+                if host != Host.LINUX_US:
+                    cases |= {c: (user.type(c), c) for c in "…–—"}
+                self.assert_typed(host, layout, cases)
+
     def test_num_lock_does_not_matter(self):
         """Alt codes need Num Lock: the keyboard turns it on when it is off, then off again."""
         typist = Typist(Layout.BEPO)
-        for host in FOREIGN_HOSTS:
+        for host in (Host.WINDOWS_US, Host.WINDOWS_AZERTY):
             cases = {c: (typist.type(c), c) for c in "œ…–—“”Éç"}
             self.assert_typed(host, Layout.BEPO, cases, num_lock=False)
 
@@ -116,8 +132,8 @@ class AccentsTest(TypingTestCase):
 
     def test_every_accent(self):
         """Each dead key combines with each letter, stands alone before a space, and doubles."""
-        for layout, host, unicode_input in itertools.product(Layout, Host, UnicodeInput):
-            if (layout, host) == (Layout.BEPO, Host.BEPO):
+        for layout, (host, unicode_input) in itertools.product(Layout, EVERY_SETTING):
+            if (layout, host.layout) == (Layout.BEPO, HostLayout.BEPO):
                 continue  # the computer handles its own dead keys
             typist = Typist(layout)
             cases = self.cases(typist, host, unicode_input)
@@ -140,8 +156,8 @@ class TextTest(TypingTestCase):
         corpus = "".join((ERGOL / f"corpus/{language}.txt").read_text()[:4000] for language in ("en", "fr"))
         for layout in Layout:
             typist = Typist(layout)
-            text = "".join(c for c in corpus + PANGRAM if typist.spell(c) and is_windows_1252(c))
+            text = "".join(c for c in corpus + PANGRAM if typist.spell(c))
             self.assertGreater(len(text), 7000)
             hosts = Host if layout == Layout.ERGOL else FOREIGN_HOSTS
             for host in hosts:
-                self.assert_typed(host, layout, {"text": (typist.type_fast(text), text)})
+                self.assert_typed(host, layout, {"text": (typist.type_fast(text), expected_text(text, host))})

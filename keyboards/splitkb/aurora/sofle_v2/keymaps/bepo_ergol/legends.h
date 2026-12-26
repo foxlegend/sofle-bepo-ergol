@@ -34,3 +34,6 @@ legend_t legend_of_key(uint8_t keycode, uint8_t extra_mods, const keyboard_statu
 
 /** Returns the sign to show for the pending accent, or NO_CHARACTER when there is none. */
 character_t legend_of_pending_accent(const keyboard_status_t *status);
+
+/** Returns the pictogram of the Windows key or, on a Mac, of Command. */
+character_t legend_of_gui(const keyboard_status_t *status);

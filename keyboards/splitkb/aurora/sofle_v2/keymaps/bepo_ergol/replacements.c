@@ -3,7 +3,7 @@
 
 #include QMK_KEYBOARD_H
 
-#define LONGEST_REPLACEMENT 2 // characters
+#define LONGEST_REPLACEMENT 3 // characters
 
 /** A character, and how to write it with plain ones. */
 typedef struct {
@@ -17,6 +17,7 @@ typedef struct {
  */
 static const replacement_t replacements[] = {
     {NARROW_NO_BREAK_SPACE, {NO_BREAK_SPACE}},
+    {NO_BREAK_SPACE, {u' '}},
     {NO_BREAK_HYPHEN, {u'-'}},
 
     // Signs
@@ -26,6 +27,21 @@ static const replacement_t replacements[] = {
     {u'−', {u'-'}},
     {u'′', {u'\''}},
     {u'″', {u'"'}},
+
+    {u'–', {u'-'}},
+    {u'—', {u'-', u'-'}},
+    {u'…', {u'.', u'.', u'.'}},
+    {u'•', {u'*'}},
+    {u'×', {u'x'}},
+    {u'‚', {u','}},
+    {u'„', {u'"'}},
+    {u'‹', {u'<'}},
+    {u'›', {u'>'}},
+    {u'´', {u'\''}},
+    {u'¨', {u'"'}},
+    {u'¼', {u'1', u'/', u'4'}},
+    {u'½', {u'1', u'/', u'2'}},
+    {u'¾', {u'3', u'/', u'4'}},
 
     // Letters made of two others
     {u'ĳ', {u'i', u'j'}},
@@ -44,8 +60,11 @@ static const replacement_t replacements[] = {
     {u'₈', {u'8'}},
     {u'₉', {u'9'}},
 
-    // Superscripts. ¹ ² ³ are missing on purpose: every computer can receive them.
+    // Superscripts
     {u'⁰', {u'^', u'0'}},
+    {u'¹', {u'^', u'1'}},
+    {u'²', {u'^', u'2'}},
+    {u'³', {u'^', u'3'}},
     {u'⁴', {u'^', u'4'}},
     {u'⁵', {u'^', u'5'}},
     {u'⁶', {u'^', u'6'}},

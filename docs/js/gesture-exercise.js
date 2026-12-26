@@ -4,7 +4,7 @@ import { KEYS, LAYER_LABELS, NAMED_KEYS } from "./data/keyboard.js";
 import { GESTURES, SETTINGS_TO_LEARN } from "./data/lessons.js";
 import { byId, escapeHtml, shuffle } from "./helpers.js";
 import { formatNumber, formatPercent, language, translate, translateCount } from "./i18n.js";
-import { THUMB_KEYS } from "./keymap.js";
+import { identifyGesture, THUMB_KEYS } from "./keymap.js";
 import { drawKeyboard, onKeyPointed } from "./keyboard-view.js";
 import { addSession } from "./progress.js";
 
@@ -125,12 +125,6 @@ function refuseAnswer(message, mistake) {
         refused.isPaused = false;
         if (series === refused && !byId("gesture-exercise").hidden) show();
     }, CORRECTION_TIME);
-}
-
-/** Names what the browser received, in the same way as GESTURES. */
-function identifyGesture(event) {
-    const modifiers = (event.ctrlKey ? "Ctrl+" : "") + (event.shiftKey ? "Shift+" : "");
-    return modifiers + (event.key.length === 1 ? event.key.toLowerCase() : event.key);
 }
 
 /** Checks a gesture made on the keyboard. */

@@ -13,6 +13,7 @@ SOURCES = ROOT / ".sources"  # filled by tools/fetch_sources.sh
 QMK = SOURCES / "qmk_firmware"
 ERGOL = SOURCES / "ergol"
 KALAMINE = SOURCES / "kalamine"
+CLDR_MAC_LAYOUTS = SOURCES / "cldr/keyboards/osx"
 
 # Reference data installed with X.Org.
 XKB_FRENCH = Path("/usr/share/X11/xkb/symbols/fr")

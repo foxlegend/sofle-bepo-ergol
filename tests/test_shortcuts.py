@@ -4,10 +4,10 @@
 import itertools
 
 from tools.common.keymap_file import find_key
-from tools.common.simulator import tap
+from tools.common.simulator import KEYBOARD, reports, run, tap
 
-from .support.computer import Host
-from .support.typing_test_case import FOREIGN_HOSTS, TypingTestCase
+from .support.computer import FOREIGN_HOSTS, Host, HostLayout, System
+from .support.typing_test_case import TypingTestCase
 from .support.typist import (
     ALT,
     CTRL,
@@ -15,8 +15,10 @@ from .support.typist import (
     NAVIGATION,
     RIGHT_CTRL,
     SHIFT,
+    THUMB_SHIFT,
     Layout,
     Typist,
+    keycode,
 )
 
 # Modifiers in a USB report.
@@ -57,20 +59,20 @@ class ShortcutsTest(TypingTestCase):
     def test_top_row(self):
         """The number row means digits, except for the signs that have shortcuts: zoom, comment."""
         bepo, ergol = Typist(Layout.BEPO), Typist(Layout.ERGOL)
-        digit_1 = {Host.US_INTERNATIONAL: "1", Host.AZERTY: "&"}  # what the key bears on the computer
-        digit_2 = {Host.US_INTERNATIONAL: "2", Host.AZERTY: "é"}
+        digit_1 = {HostLayout.US: "1", HostLayout.AZERTY: "&"}  # what the key bears on the computer
+        digit_2 = {HostLayout.US: "2", HostLayout.AZERTY: "é"}
         for host in FOREIGN_HOSTS:
-            slash = (CTRL_BIT, "/") if host == Host.US_INTERNATIONAL else (CTRL_BIT | SHIFT_BIT, "/")
+            slash = (CTRL_BIT, "/") if host.layout == HostLayout.US else (CTRL_BIT | SHIFT_BIT, "/")
             in_bepo = {
-                'Ctrl+"': (self.shortcut(bepo, [CTRL], '"'), [(CTRL_BIT, digit_1[host])]),
-                'Ctrl+Shift+"': (self.shortcut(bepo, [CTRL, SHIFT], '"'), [(CTRL_BIT, digit_1[host])]),
-                "GUI+«": (self.shortcut(bepo, [GUI], "«"), [(GUI_BIT, digit_2[host])]),
+                'Ctrl+"': (self.shortcut(bepo, [CTRL], '"'), [(CTRL_BIT, digit_1[host.layout])]),
+                'Ctrl+Shift+"': (self.shortcut(bepo, [CTRL, SHIFT], '"'), [(CTRL_BIT, digit_1[host.layout])]),
+                "GUI+«": (self.shortcut(bepo, [GUI], "«"), [(GUI_BIT, digit_2[host.layout])]),
                 "Ctrl+-": (self.shortcut(bepo, [CTRL], "-"), [(CTRL_BIT, "-")]),
                 "Ctrl+/": (self.shortcut(bepo, [CTRL], "/"), [slash]),
             }
             in_ergol = {
-                "Ctrl+1": (self.shortcut(ergol, [CTRL], "1"), [(CTRL_BIT, digit_1[host])]),
-                "GUI+2": (self.shortcut(ergol, [GUI], "2"), [(GUI_BIT, digit_2[host])]),
+                "Ctrl+1": (self.shortcut(ergol, [CTRL], "1"), [(CTRL_BIT, digit_1[host.layout])]),
+                "GUI+2": (self.shortcut(ergol, [GUI], "2"), [(GUI_BIT, digit_2[host.layout])]),
                 "Ctrl+-": (self.shortcut(ergol, [CTRL], "-"), [(CTRL_BIT, "-")]),
                 "Ctrl+=": (self.shortcut(ergol, [CTRL], "="), [(CTRL_BIT, "=")]),
                 "Ctrl+/": (self.shortcut(ergol, [CTRL], "/"), [slash]),
@@ -87,6 +89,48 @@ class ShortcutsTest(TypingTestCase):
                 for name, letter in {"UNDO": "z", "CUT": "x", "COPY": "c", "PASTE": "v"}.items()
             }
             self.assert_typed(host, layout, cases)
+
+    def test_editing_keys(self):
+        """The Navigation layer sends the shortcuts of each system."""
+        user = Typist(Layout.BEPO)
+        on_pc = {
+            "WORD_LEFT": (CTRL_BIT, "KC_LEFT"),
+            "WORD_RIGHT": (CTRL_BIT, "KC_RIGHT"),
+            "ERASE_WORD": (CTRL_BIT, "KC_BSPC"),
+            "LINE_START": (0, "KC_HOME"),
+            "LINE_END": (0, "KC_END"),
+            "SCREENSHOT": (0, "KC_PSCR"),
+        }
+        on_mac = {
+            "WORD_LEFT": (ALT_BIT, "KC_LEFT"),
+            "WORD_RIGHT": (ALT_BIT, "KC_RIGHT"),
+            "ERASE_WORD": (ALT_BIT, "KC_BSPC"),
+            "LINE_START": (GUI_BIT, "KC_LEFT"),
+            "LINE_END": (GUI_BIT, "KC_RIGHT"),
+            "SCREENSHOT": (GUI_BIT | SHIFT_BIT, "KC_5"),
+        }
+        for system in System:
+            for name, (modifiers, key) in (on_mac if system == System.MACOS else on_pc).items():
+                script = f"S {system:d}\n" + user.hold(NAVIGATION, tap(find_key("NAVIGATION", name)))
+                with self.subTest(system=system.name, key=name):
+                    sent = reports(run(KEYBOARD, script))
+                    self.assertIn((modifiers, [keycode(key)]), sent)
+                    self.assertEqual(sent[-1], (0, []))
+
+    def test_selecting_by_words(self):
+        """Shift goes with the editing keys, held or tapped just before."""
+        user = Typist(Layout.BEPO)
+        word_left = user.hold(NAVIGATION, tap(find_key("NAVIGATION", "WORD_LEFT")))
+        for script in (user.press(SHIFT) + word_left + user.release(SHIFT), user.tap(THUMB_SHIFT) + word_left):
+            sent = reports(run(KEYBOARD, script))
+            self.assertIn((CTRL_BIT | SHIFT_BIT, [keycode("KC_LEFT")]), sent)
+
+    def test_ctrl_and_command_on_a_mac(self):
+        """The Ctrl key gives Command, and the other way round. It stays so until the system changes."""
+        user = Typist(Layout.BEPO)
+        for system, first, second in ((System.MACOS, GUI_BIT, CTRL_BIT), (System.LINUX, CTRL_BIT, GUI_BIT)):
+            script = f"S {System.MACOS:d}\nS {system:d}\n" + user.hold(CTRL, "") + user.hold(GUI, "")
+            self.assertEqual(reports(run(KEYBOARD, script)), [(first, []), (0, []), (second, []), (0, [])])
 
     def test_fast_shortcut(self):
         """Ctrl released before the letter, or on the same hand: still a shortcut."""

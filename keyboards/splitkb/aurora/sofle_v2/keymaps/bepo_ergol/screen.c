@@ -10,6 +10,7 @@
 #    include "icons.h"
 #    include "layout_banner.h"
 #    include "layout_wave.h"
+#    include "legends.h"
 #    include "pixel_math.h"
 #    include "scenes/scene.h"
 #    include "status_sync.h"
@@ -105,20 +106,20 @@ static void draw_modifiers(bool blink, const keyboard_status_t *status) {
     } else if (status->mods & MOD_BIT(KC_LALT)) {
         canvas_glyph(20, STATUS_TEXT_Y, ICON_ALT, true);
     } else if (status->mods & MOD_MASK_GUI) {
-        canvas_glyph(20, STATUS_TEXT_Y, ICON_GUI, true);
+        canvas_glyph(20, STATUS_TEXT_Y, legend_of_gui(status), true);
     }
 }
 
 /** Draws the line at the bottom: the computer's layout, ours, and the modifiers in use. */
 static void draw_status_line(bool blink, const keyboard_status_t *status) {
     static const character_t host_names[HOST_LAYOUT_COUNT][2] = {
-        [HOST_US_INTERNATIONAL] = {u'U', u'S'},
-        [HOST_AZERTY]           = {u'F', u'R'},
-        [HOST_BEPO]             = {u'B', u'P'},
+        [HOST_US]     = {u'U', u'S'},
+        [HOST_AZERTY] = {u'F', u'R'},
+        [HOST_BEPO]   = {u'B', u'P'},
     };
     canvas_fill(0, STATUS_LINE_Y, SCREEN_WIDTH, 1, true);
-    canvas_glyph(1, STATUS_TEXT_Y, host_names[status->host][0], false);
-    canvas_glyph(7, STATUS_TEXT_Y, host_names[status->host][1], false);
+    canvas_glyph(1, STATUS_TEXT_Y, host_names[status->host_layout][0], false);
+    canvas_glyph(7, STATUS_TEXT_Y, host_names[status->host_layout][1], false);
     canvas_glyph(14, STATUS_TEXT_Y, status->layout == LAYOUT_ERGOL ? u'e' : u'b', false);
     draw_modifiers(blink, status);
 }

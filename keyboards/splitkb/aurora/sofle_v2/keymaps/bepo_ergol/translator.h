@@ -18,8 +18,8 @@ void translator_task(void);
  */
 bool translator_process_record(uint16_t keycode, keyrecord_t *record);
 
-/** Changes the layout expected by the computer, and saves it. */
-void translator_set_host(host_layout_t host);
+/** Changes the system and layout expected by the computer, and saves them. */
+void translator_set_host(host_t host);
 
 /** Changes the layout the user types in, and saves it. */
 void translator_set_layout(typing_layout_t layout);

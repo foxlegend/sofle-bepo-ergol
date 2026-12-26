@@ -2,16 +2,8 @@
 // The choices the user makes on the Settings layer. They survive a power cycle.
 #pragma once
 
-#include "host_layouts.h"
 #include "layouts.h"
-
-/** How to send the characters that neither the host layout nor Windows-1252 contains. */
-typedef enum {
-    UNICODE_INPUT_OFF,        // do not send them
-    UNICODE_INPUT_WINCOMPOSE, // through the WinCompose program
-    UNICODE_INPUT_WINDOWS,    // through Windows' own hexadecimal input
-    UNICODE_INPUT_COUNT,
-} unicode_input_t;
+#include "typing_method.h"
 
 /** Animated scene shown on the screens while typing. */
 typedef enum { SCENE_AURORA,
@@ -22,9 +14,9 @@ typedef enum { SCENE_AURORA,
 
 /** Everything the keyboard remembers. */
 typedef struct {
-    host_layout_t   host;          // layout set on the computer
+    host_t          host;          // system and layout of the computer
     typing_layout_t layout;        // layout the user types in
-    unicode_input_t unicode_input; // fallback for rare characters
+    unicode_input_t unicode_input; // always one that `host` can use
     scene_id_t      scene;         // scene on the screens
     bool            help_colors;   // light the keys by role, instead of the usual RGB effects
     bool            pinned_sheet;  // keep the cheat sheet on the screens at all times

@@ -64,9 +64,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     // Hold Backspace. Arrows under the right hand; the left one keeps modifiers and clipboard.
     [LAYER_NAVIGATION] = LAYOUT(
         KC_ESC,  KC_F1,   KC_F2,            KC_F3,   KC_F4,   KC_F5,                     KC_F6,              KC_F7,      KC_F8,   KC_F9,      KC_F10,     KC_F11,
-        KC_TAB,  XXXXXXX, FIX_E_CIRCUMFLEX, XXXXXXX, XXXXXXX, KC_CAPS,                   KC_PGUP,            KC_HOME,    KC_UP,   KC_END,     KC_DEL,     KC_F12,
+        KC_TAB,  XXXXXXX, FIX_E_CIRCUMFLEX, XXXXXXX, XXXXXXX, KC_CAPS,                   KC_PGUP,            LINE_START, KC_UP,   LINE_END,   KC_DEL,     KC_F12,
         _______, KC_LGUI, KC_LALT,          KC_LCTL, KC_LSFT, XXXXXXX,                   KC_PGDN,            KC_LEFT,    KC_DOWN, KC_RGHT,    KC_BSPC,    KC_INS,
-        _______, UNDO,    CUT,              COPY,    PASTE,   XXXXXXX, _______, _______, KC_PSCR,            C(KC_LEFT), KC_APP,  C(KC_RGHT), C(KC_BSPC), XXXXXXX,
+        _______, UNDO,    CUT,              COPY,    PASTE,   XXXXXXX, _______, _______, SCREENSHOT,         WORD_LEFT,  KC_APP,  WORD_RIGHT, ERASE_WORD, XXXXXXX,
                           _______,          _______, _______, _______, _______, _______, MO(LAYER_SETTINGS), KC_ENT,     _______, _______
     ),
     // Hold Enter. Number pad under the left hand; typography on the bottom right.
@@ -79,11 +79,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
     // Hold Backspace, then AltGr. The top left key prepares this half for a new firmware.
     [LAYER_SETTINGS] = LAYOUT(
-        QK_BOOT, SET_LAYOUT_BEPO, SET_LAYOUT_ERGOL, XXXXXXX,       XXXXXXX,     XXXXXXX,                            XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-        XXXXXXX, SET_HOST_US,     SET_HOST_FR,      SET_HOST_BEPO, SET_UNICODE, SET_HELP_COLORS,                    XXXXXXX, KC_VOLD, KC_MUTE, KC_VOLU, XXXXXXX, XXXXXXX,
-        XXXXXXX, RM_TOGG,         RM_HUEU,          RM_SATU,       RM_VALU,     SET_PINNED_SHEET,                   XXXXXXX, KC_MPRV, KC_MPLY, KC_MNXT, XXXXXXX, XXXXXXX,
-        XXXXXXX, RM_NEXT,         RM_HUED,          RM_SATD,       RM_VALD,     SET_SCENE,        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-                                  _______,          _______,       _______,     _______,          _______, _______, _______, _______, _______, _______
+        QK_BOOT, SET_LAYOUT_BEPO, SET_LAYOUT_ERGOL, SET_SYSTEM_WINDOWS, SET_SYSTEM_LINUX, SET_SYSTEM_MACOS,                   XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, SET_HOST_US,     SET_HOST_FR,      SET_HOST_BEPO,      SET_UNICODE,      SET_HELP_COLORS,                    XXXXXXX, KC_VOLD, KC_MUTE, KC_VOLU, XXXXXXX, XXXXXXX,
+        XXXXXXX, RM_TOGG,         RM_HUEU,          RM_SATU,            RM_VALU,          SET_PINNED_SHEET,                   XXXXXXX, KC_MPRV, KC_MPLY, KC_MNXT, XXXXXXX, XXXXXXX,
+        XXXXXXX, RM_NEXT,         RM_HUED,          RM_SATD,            RM_VALD,          SET_SCENE,        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+                                  _______,          _______,            _______,          _______,          _______, _______, _______, _______, _______, _______
     ),
 };
 

@@ -5,7 +5,9 @@
 #include "character_sender.h"
 #include "custom_keycodes.h"
 #include "dead_keys.h"
+#include "editing_keys.h"
 #include "layouts.h"
+#include "setting_keys.h"
 #include "thumb_shift.h"
 
 /** Modifiers that make a shortcut. AltGr is not one of them: it selects a level. */
@@ -50,19 +52,32 @@ static void select_base_layer(void) {
     default_layer_set((layer_state_t)1 << user_settings()->layout);
 }
 
+/**
+ * On a Mac, exchanges Ctrl and Command: the finger that copies on a PC also copies there. QMK does
+ * it for every key that gives a modifier.
+ */
+static void arrange_modifiers(void) {
+    const bool is_mac            = user_settings()->host.system == SYSTEM_MACOS;
+    keymap_config.swap_lctl_lgui = is_mac;
+    keymap_config.swap_rctl_rgui = is_mac;
+}
+
 void translator_init(void) {
     select_base_layer();
+    arrange_modifiers();
 }
 
 void translator_task(void) {
     auto_repeat_task();
 }
 
-void translator_set_host(host_layout_t host) {
+void translator_set_host(host_t host) {
     reset_typing();
     user_settings_t settings = *user_settings();
     settings.host            = host;
+    if (!unicode_input_is_possible(host, settings.unicode_input)) settings.unicode_input = UNICODE_INPUT_OFF;
     user_settings_save(settings);
+    arrange_modifiers();
 }
 
 void translator_set_layout(typing_layout_t layout) {
@@ -71,44 +86,6 @@ void translator_set_layout(typing_layout_t layout) {
     settings.layout          = layout;
     user_settings_save(settings);
     select_base_layer();
-}
-
-/** Applies a key of the Settings layer. Returns false if the keycode is not one of them. */
-static bool apply_setting_key(uint16_t keycode) {
-    user_settings_t settings = *user_settings();
-    switch (keycode) {
-        case SET_HOST_US:
-            translator_set_host(HOST_US_INTERNATIONAL);
-            return true;
-        case SET_HOST_FR:
-            translator_set_host(HOST_AZERTY);
-            return true;
-        case SET_HOST_BEPO:
-            translator_set_host(HOST_BEPO);
-            return true;
-        case SET_LAYOUT_BEPO:
-            translator_set_layout(LAYOUT_BEPO);
-            return true;
-        case SET_LAYOUT_ERGOL:
-            translator_set_layout(LAYOUT_ERGOL);
-            return true;
-        case SET_UNICODE:
-            settings.unicode_input = (settings.unicode_input + 1) % UNICODE_INPUT_COUNT;
-            break;
-        case SET_HELP_COLORS:
-            settings.help_colors = !settings.help_colors;
-            break;
-        case SET_PINNED_SHEET:
-            settings.pinned_sheet = !settings.pinned_sheet;
-            break;
-        case SET_SCENE:
-            settings.scene = (settings.scene + 1) % SCENE_COUNT;
-            break;
-        default:
-            return false;
-    }
-    user_settings_save(settings);
-    return true;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -188,7 +165,8 @@ static void type_accented(character_t c, uint8_t held_mods) {
  * Handles shortcuts made with the top row, where bépo and Ergo-L disagree about digits.
  *
  * Ergo-L types digits directly. In bépo they need Shift, so Ctrl+key means the digit, except for
- * + - / * whose shortcuts (zoom, comment) are used as signs. GUI always means the digit.
+ * + - / * whose shortcuts (zoom, comment) are used as signs. The Windows key always means the digit,
+ * and so does Ctrl on a Mac, where it switches desktops.
  *
  * @return false when the key is not a digit shortcut
  */
@@ -203,8 +181,10 @@ static bool type_digit_shortcut(key_index_t key, active_mods_t mods) {
         sender_type_digit_shortcut(plain, shortcut_mods | shift_mods, mods.held);
         return true;
     }
-    const bool is_useful_sign = plain == u'+' || plain == u'-' || plain == u'/' || plain == u'*';
-    const bool wants_digit    = shift_mods || (shortcut_mods & MOD_MASK_GUI) || !is_useful_sign;
+    const bool    is_mac          = user_settings()->host.system == SYSTEM_MACOS;
+    const uint8_t digit_only_mods = is_mac ? MOD_MASK_CTRL : MOD_MASK_GUI;
+    const bool    is_useful_sign  = plain == u'+' || plain == u'-' || plain == u'/' || plain == u'*';
+    const bool    wants_digit     = shift_mods || (shortcut_mods & digit_only_mods) || !is_useful_sign;
     if (!is_digit(shifted) || !wants_digit) return false;
 
     sender_type_digit_shortcut(shifted, shortcut_mods, mods.held);
@@ -285,12 +265,21 @@ static bool process_other_key(uint8_t keycode, bool pressed) {
 // Keys that do not depend on the layout
 // ---------------------------------------------------------------------------------------------
 
-/** Handles Ctrl + a fixed letter: the clipboard keys of the Navigation layer. */
+/** Handles Ctrl (or Command) + a fixed letter: the clipboard keys of the Navigation layer. */
 static void press_ctrl_letter(uint16_t keycode) {
     const active_mods_t mods   = consume_mods();
     character_t         letter = u'a' + keycode - CTRL_LETTER('a');
     if (mods.active & MOD_MASK_SHIFT) letter = to_upper_case(letter);
-    sender_type(letter, (mods.active & SHORTCUT_MODS) | MOD_BIT(KC_LCTL), mods.held);
+    sender_type(letter, (mods.active & SHORTCUT_MODS) | main_shortcut_mod(user_settings()->host.system), mods.held);
+}
+
+/** Handles a key such as "previous word". A pending accent is dropped. */
+static void process_editing_key(uint16_t keycode, bool pressed) {
+    if (pressed) {
+        state.pending_dead_key = NO_CHARACTER;
+        state.star_pending     = false;
+    }
+    editing_key_send(keycode, user_settings()->host.system, pressed);
 }
 
 /** Handles a fixed character: the number pad, and ê on the Navigation layer. */
@@ -375,12 +364,16 @@ bool translator_process_record(uint16_t keycode, keyrecord_t *record) {
     if (pressed) auto_repeat_stop(); // any other key interrupts the repetition
     if (!thumb_shift_process(keycode, record)) return false;
 
-    if (keycode >= SET_HOST_US && keycode <= SET_LAYOUT_ERGOL) {
-        if (pressed) apply_setting_key(keycode);
+    if (IS_SETTING_KEY(keycode)) {
+        if (pressed) setting_key_apply(keycode);
         return false;
     }
     if (IS_CTRL_LETTER(keycode)) {
         if (pressed) press_ctrl_letter(keycode);
+        return false;
+    }
+    if (IS_EDITING_KEY(keycode)) {
+        process_editing_key(keycode, pressed);
         return false;
     }
     if (IS_FIXED_CHARACTER(keycode)) {
@@ -388,7 +381,7 @@ bool translator_process_record(uint16_t keycode, keyrecord_t *record) {
         return false;
     }
     const user_settings_t *settings = user_settings();
-    if (settings->host == HOST_BEPO && settings->layout == LAYOUT_BEPO) return process_native_bepo(keycode, pressed);
+    if (settings->host.layout == HOST_BEPO && settings->layout == LAYOUT_BEPO) return process_native_bepo(keycode, pressed);
     return process_layout_key(keycode, record);
 }
 
@@ -397,13 +390,14 @@ keyboard_status_t translator_status(void) {
     const uint8_t          mods     = get_mods() | waiting_mods();
     keyboard_status_t      status;
     memset(&status, 0, sizeof(status)); // unused bits too: snapshots are compared as raw memory
-    status.host           = settings->host;
+    status.host_system    = settings->host.system;
+    status.host_layout    = settings->host.layout;
     status.unicode_input  = settings->unicode_input;
     status.scene          = settings->scene;
     status.layout         = settings->layout;
     status.help_colors    = settings->help_colors;
     status.pinned_sheet   = settings->pinned_sheet;
-    status.caps_lock      = settings->host == HOST_BEPO ? host_keyboard_led_state().caps_lock : state.caps_lock;
+    status.caps_lock      = settings->host.layout == HOST_BEPO ? host_keyboard_led_state().caps_lock : state.caps_lock;
     status.altgr          = state.altgr_held || (mods & MOD_BIT(KC_RALT));
     status.mods           = mods;
     status.pending_accent = state.star_pending ? DEAD_STAR : state.pending_dead_key;

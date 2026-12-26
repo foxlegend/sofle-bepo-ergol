@@ -5,7 +5,8 @@ from itertools import pairwise
 
 from tools.common.simulator import KEYBOARD_WITH_HOME_ROW_MODS, wait
 
-from .support.typing_test_case import FOREIGN_HOSTS, TypingTestCase
+from .support.computer import FOREIGN_HOSTS
+from .support.typing_test_case import TypingTestCase
 from .support.typist import CTRL, THUMB_SHIFT, Layout, Typist
 
 
