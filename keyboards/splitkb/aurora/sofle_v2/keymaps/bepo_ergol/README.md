@@ -144,17 +144,34 @@ already types in the new layout.
 2. otherwise one of its dead keys, then the letter (ê, à...);
 3. otherwise the code Alt + 0nnn (œ, …, –, —, “ ”, no-break space, É in AZERTY);
 4. otherwise Unicode input, if you turned it on: ≠ ≤ ≥ ₂ ⁴ ā ő ş ẞ α ₿...
+5. otherwise plain characters that mean the same.
 
-Without Unicode input, the narrow no-break space becomes a no-break space, the no-break hyphen a hyphen, and
-the other characters of the last group send nothing. French, English and code never need it.
+### Without Unicode input
 
-Two ways to turn it on, chosen with the O key of the Settings layer:
+This is how the keyboard starts, and French, English and code need nothing more. Rare signs are replaced:
 
-- **Windows codes (`H`)**, nothing to install. Run this once in a command prompt, then log out and back in:
+| Sign | Sent | | Sign | Sent |
+|---|---|---|---|---|
+| ≤ ≥ ≠ | `<=` `>=` `!=` | | ₀ to ₉ | the digit |
+| − ′ ″ | `-` `'` `"` | | ⁰, ⁴ to ⁹ | `^0`, `^4` to `^9` |
+| ĳ Ĳ ẞ | `ij` `IJ` `SS` | | narrow no-break space | no-break space |
+
+Letters with the accents of other languages (ā, ő), Greek and rare currencies send nothing: losing an accent can
+change a word without anybody noticing.
+
+### With Unicode input
+
+Two ways to turn it on, chosen with the O key of the Settings layer (P in Ergo-L):
+
+- **Windows codes (`H`)**, no program to install. Windows ignores these codes until you allow them, once, for your
+  account: open [`enable_unicode_input.reg`](../../../../../../tools/windows/enable_unicode_input.reg), or run this
+  in a command prompt. Then log out and back in.
 
       reg add "HKCU\Control Panel\Input Method" /v EnableHexNumpad /t REG_SZ /d 1
 
-  Not every program accepts them, and a menu may open if the setting is missing.
+  Then tap the O key twice, until the screens show `H`. The keyboard can't do it by itself: as long as Windows
+  does not expect these codes, they may open a menu. This is why they are off at first. Some programs ignore them,
+  Firefox for instance.
 - **WinCompose (`W`)**, more reliable where it is installed. In its settings, choose **Scroll Lock** as the
   Compose key, not right Alt, which is AltGr. Only use it where WinCompose runs: elsewhere the sequence would be
   typed in clear and end with **Enter**, which may send a message.

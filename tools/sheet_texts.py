@@ -104,7 +104,7 @@ KEY_NOTES = {
                 "A second tap cancels it.",
             ],
         ),
-        "footer": "Dotted underline: rare sign, needs Unicode input (Settings). "
+        "footer": "Dotted underline: rare sign, for Unicode input (Settings). Without it, ≤ gives <=, ₂ gives 2. "
         "Color of the keys: the finger that presses them.",
     },
     "fr": {
@@ -162,8 +162,8 @@ KEY_NOTES = {
                 "Un second appui l’annule.",
             ],
         ),
-        "footer": "Souligné de points : signe rare, qui demande la saisie Unicode (Réglages). "
-        "Couleur des touches : le doigt qui frappe.",
+        "footer": "Souligné de points : signe rare, pour la saisie Unicode (Réglages). "
+        "Sans elle, ≤ donne <=, ₂ donne 2. Couleur des touches : le doigt qui frappe.",
     },
 }
 

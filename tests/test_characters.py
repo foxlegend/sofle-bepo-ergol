@@ -74,6 +74,18 @@ class CharactersTest(TypingTestCase):
             cases["Ê"] = typist.hold(NAVIGATION, shifted), "Ê"
             self.assert_typed(host, Layout.BEPO, cases, unicode_input=unicode_input)
 
+    def test_replacements(self):
+        """Without Unicode input, a rare sign is written with plain ones. An accented letter never loses its accent."""
+        for host in FOREIGN_HOSTS:
+            bepo, ergol = Typist(Layout.BEPO), Typist(Layout.ERGOL)
+            in_bepo = {
+                c: (bepo.type("x") + bepo.type(c) + bepo.type("0"), f"x{t}0") for c, t in (("≤", "<="), ("≠", "!="))
+            }
+            in_ergol = {c: (ergol.type(c), t) for c, t in (("₂", "2"), ("⁴", "^4"), ("≥", ">="))}
+            in_ergol["¯ then a"] = ergol.type("dead_macron") + ergol.type("a"), ""
+            self.assert_typed(host, Layout.BEPO, in_bepo)
+            self.assert_typed(host, Layout.ERGOL, in_ergol)
+
     def test_num_lock_does_not_matter(self):
         """Alt codes need Num Lock: the keyboard turns it on when it is off, then off again."""
         typist = Typist(Layout.BEPO)

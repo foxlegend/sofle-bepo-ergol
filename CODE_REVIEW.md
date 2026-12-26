@@ -51,7 +51,7 @@ The modifiers of a keycode were unpacked in two places. The keymap and the displ
 numbers. The bépo row of the computer's dead keys repeated the bépo table.
 Source: The Pragmatic Programmer — DRY.
 Consequence: a fix in one place would have made the lights lie about what a key types.
-Remedy: `layout_caps_lock_affects()`, `layout_level()`, `plain_equivalent()`, `keycode_modifiers()` and `layers.h` are now
+Remedy: `layout_caps_lock_affects()`, `layout_level()`, `replacement_for()`, `keycode_modifiers()` and `layers.h` are now
 the only source of each rule.
 
 **R6 Domain Model Distortion — Everything was called bépo (Warning)**

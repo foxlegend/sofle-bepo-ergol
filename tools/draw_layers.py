@@ -50,7 +50,8 @@ ACTIVE = Style("#dcebff", "#8db8f0", "#123f80")
 
 ENCODERS = (42, 43)  # ranks of the two round keys
 
-# Characters that only Unicode input can type on a computer set to US International or AZERTY.
+# Characters that only Unicode input can type on a computer set to US International or AZERTY. Most
+# of them are replaced when it is off, see replacements.c.
 NEEDS_UNICODE = set("⁰⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉≤≥−≠′″ĳĲəƏſẞ\u202f\u2011")
 
 # Keys that are not where a TypeMatrix 2030 has them.
@@ -205,7 +206,7 @@ LEGENDS = {
     "held": (BLUE, "square", ("key to hold", "touche à maintenir")),
     "first": (BLUE, "square", ("key to tap first", "touche à taper avant")),
     "active": (ACTIVE.fill, "square", ("active key", "touche active")),
-    "unicode": (PURPLE, "dot", ("needs Unicode input", "saisie Unicode à activer")),
+    "unicode": (PURPLE, "dot", ("real sign: needs Unicode input", "vrai signe : saisie Unicode")),
     "unused": (UNUSED.fill, "square", ("gray: unchanged, or empty", "grisée : inchangée, ou vide")),
 }
 

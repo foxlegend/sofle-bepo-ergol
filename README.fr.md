@@ -68,6 +68,22 @@ sous la main.
 Pour changer de disposition : tenir Retour arrière, puis AltGr, et taper la 2e touche du haut (bépo) ou
 la 3e (Ergo-L).
 
+## Les signes rares
+
+Le français, l'anglais et le code ne demandent rien de plus. Quelques signes rares sont écrits autrement : `<=` pour ≤,
+`>=` pour ≥, `!=` pour ≠, `2` pour ₂, `^4` pour ⁴. Pour obtenir les vrais, et les accents d'autres langues, sans
+installer de logiciel :
+
+1. Ouvrir [`enable_unicode_input.reg`](tools/windows/enable_unicode_input.reg), ou lancer dans une invite de commandes :
+
+       reg add "HKCU\Control Panel\Input Method" /v EnableHexNumpad /t REG_SZ /d 1
+
+2. Fermer la session Windows et la rouvrir.
+3. Tenir Retour arrière, puis AltGr, et taper deux fois O (P en Ergo-L) : l'écran affiche `H`.
+
+Ce n'est pas activé au départ, car tant que Windows n'attend pas ces codes, ils peuvent ouvrir un menu. Certains
+logiciels les ignorent, comme Firefox.
+
 ## Les couches
 
 | Couche | Comment | Plan |

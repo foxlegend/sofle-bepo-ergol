@@ -102,10 +102,8 @@ static key_view_t setting_view(uint16_t keycode, const keyboard_status_t *status
 }
 
 /** Look of a fixed character of the Numbers and Navigation layers. */
-static key_view_t fixed_character_view(uint16_t keycode, const keyboard_status_t *status) {
-    const character_t c             = fixed_keycode_character(keycode);
-    const bool        needs_unicode = c == u'′' || c == u'″';
-    if (needs_unicode && status->unicode_input == UNICODE_INPUT_OFF && status->host != HOST_BEPO) return nothing;
+static key_view_t fixed_character_view(uint16_t keycode) {
+    const character_t c = fixed_keycode_character(keycode);
     if (is_digit(c)) return (key_view_t){ROLE_DIGIT, c};
     return (key_view_t){c == u'ê' ? ROLE_LETTER : ROLE_SIGN, c};
 }
@@ -201,7 +199,7 @@ static key_view_t keycode_view(uint16_t keycode, bool is_seen_through) {
     if (IS_QK_MOD_TAP(keycode) && basic == KC_ESC) return (key_view_t){ROLE_MODIFIER, ICON_CTRL};
     if (extra_mods & MOD_MASK_CTRL) return ctrl_key_view(basic, status);
     if (IS_CTRL_LETTER(keycode)) return (key_view_t){ROLE_SHORTCUT, u'A' + keycode - CTRL_LETTER('a')};
-    if (IS_FIXED_CHARACTER(keycode)) return fixed_character_view(keycode, status);
+    if (IS_FIXED_CHARACTER(keycode)) return fixed_character_view(keycode);
     if (IS_QK_BASIC(keycode) || IS_QK_MODS(keycode) || IS_QK_MOD_TAP(keycode)) return basic_view(basic, extra_mods, is_seen_through, status);
     return setting_view(keycode, status);
 }

@@ -27,7 +27,7 @@ A key press goes through these modules, from top to bottom:
 | `translator.c` | turns key presses into characters: levels, accents, shortcuts |
 | `thumb_shift.c`, `custom_keycodes.c` | the tapped Shift, and our own keycodes |
 | `layouts.c`, `dead_keys.c` | the characters of bépo and Ergo-L, and what accents give |
-| `character_sender.c` | finds how to produce a character on the computer, and sends it |
+| `character_sender.c`, `replacements.c` | finds how to produce a character on the computer, and sends it |
 | `host_layouts.c` | the layouts of the computer |
 | `auto_repeat.c` | repeats what the computer can't repeat |
 | `user_settings.c` | the saved choices |

@@ -1,0 +1,7 @@
+Windows Registry Editor Version 5.00
+
+; Lets you type any Unicode character by holding Alt: keypad +, then its hexadecimal code.
+; It only changes your own Windows account. Log out and back in afterwards.
+; To undo it, delete the value "EnableHexNumpad" under the same key.
+[HKEY_CURRENT_USER\Control Panel\Input Method]
+"EnableHexNumpad"="1"

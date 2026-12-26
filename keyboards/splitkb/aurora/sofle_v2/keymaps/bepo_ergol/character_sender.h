@@ -19,7 +19,8 @@
 
 /**
  * Sends a character, trying in turn: the key that types it on the computer, a dead key of the
- * computer, an Alt+0nnn code, then the Unicode input chosen in the settings.
+ * computer, an Alt+0nnn code, the Unicode input chosen in the settings, then plain characters
+ * that stand for it (see replacements.h).
  *
  * When a single key press is enough and the modifiers already held are the right ones, that key
  * is left down so that the computer repeats it by itself.

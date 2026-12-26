@@ -12,7 +12,13 @@ from .session import play
 FOREIGN_HOSTS = (Host.US_INTERNATIONAL, Host.AZERTY)
 
 # Sent instead of a character that only Unicode input can type.
-_FALLBACKS = {"\u202f": "\u00a0", "\u2011": "-"}
+REPLACEMENTS = {
+    **{"\u202f": "\u00a0", "\u2011": "-"},  # narrow no-break space, no-break hyphen
+    **{"≤": "<=", "≥": ">=", "≠": "!=", "−": "-", "′": "'", "″": '"'},
+    **{"ĳ": "ij", "Ĳ": "IJ", "ẞ": "SS"},
+    **dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789", strict=True)),
+    **{small: f"^{plain}" for small, plain in zip("⁰⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾", "0456789+-=()", strict=True)},
+}
 
 
 def expected_text(character, host, unicode_input):
@@ -20,7 +26,7 @@ def expected_text(character, host, unicode_input):
     is_on_a_key = any(key.character == character and not key.is_dead for key in host_layout(host).values())
     if unicode_input != UnicodeInput.OFF or is_windows_1252(character) or is_on_a_key:
         return character
-    return _FALLBACKS.get(character, "")
+    return REPLACEMENTS.get(character, "")
 
 
 class TypingTestCase(unittest.TestCase):

@@ -4,11 +4,11 @@
 #include QMK_KEYBOARD_H
 #include "dead_keys.h"
 #include "layouts.h"
+#include "replacements.h"
 
 /** Tells whether the computer can receive a character with the current settings. */
 static bool can_be_sent(character_t c, const keyboard_status_t *status) {
-    const bool has_equivalent = plain_equivalent(c) != c;
-    return status->unicode_input != UNICODE_INPUT_OFF || has_equivalent || windows_1252_code(c) || host_find_key(status->host, c);
+    return status->unicode_input != UNICODE_INPUT_OFF || replacement_for(c) || windows_1252_code(c) || host_find_key(status->host, c);
 }
 
 /** Returns the sign to draw for a dead key. Horn and hook only exist attached to a letter. */

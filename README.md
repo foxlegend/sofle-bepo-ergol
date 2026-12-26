@@ -59,6 +59,9 @@ settings. **It has not been tried on a real keyboard yet.** Keep your current fi
 To change what you type: hold Backspace, then AltGr, and tap the second key of the top row (bépo) or
 the third one (Ergo-L).
 
+Nothing else is needed for French, English and code. A few rare signs are written with plain ones, `<=` for ≤, unless
+you turn on [Unicode input](keyboards/splitkb/aurora/sofle_v2/keymaps/bepo_ergol/README.md#with-unicode-input).
+
 ## Layers
 
 | Layer | How | Map |

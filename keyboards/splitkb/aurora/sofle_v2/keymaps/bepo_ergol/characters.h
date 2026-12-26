@@ -61,12 +61,5 @@ static inline bool is_digit(character_t c) {
 /** Tells whether a character is a lower-case letter of the Latin-1 range, or œ. */
 bool is_lower_case(character_t c);
 
-/**
- * Returns the plain character closest to one that the computer may be unable to receive: the
- * no-break space for the narrow one, the hyphen for the no-break hyphen. Others have none, and are
- * returned as they are.
- */
-character_t plain_equivalent(character_t c);
-
 /** Returns the upper-case form of a letter, or the character itself when it has none. */
 character_t to_upper_case(character_t c);

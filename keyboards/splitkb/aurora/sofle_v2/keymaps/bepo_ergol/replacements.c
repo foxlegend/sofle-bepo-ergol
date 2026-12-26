@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#include "replacements.h"
+
+#include QMK_KEYBOARD_H
+
+#define LONGEST_REPLACEMENT 2 // characters
+
+/** A character, and how to write it with plain ones. */
+typedef struct {
+    character_t character;
+    character_t text[LONGEST_REPLACEMENT + 1]; // ends with NO_CHARACTER
+} replacement_t;
+
+/**
+ * Accented letters have no replacement: losing an accent can change a word, and nobody would
+ * notice. Comparisons are written as in code, and superscripts as powers.
+ */
+static const replacement_t replacements[] = {
+    {NARROW_NO_BREAK_SPACE, {NO_BREAK_SPACE}},
+    {NO_BREAK_HYPHEN, {u'-'}},
+
+    // Signs
+    {u'≤', {u'<', u'='}},
+    {u'≥', {u'>', u'='}},
+    {u'≠', {u'!', u'='}},
+    {u'−', {u'-'}},
+    {u'′', {u'\''}},
+    {u'″', {u'"'}},
+
+    // Letters made of two others
+    {u'ĳ', {u'i', u'j'}},
+    {u'Ĳ', {u'I', u'J'}},
+    {u'ẞ', {u'S', u'S'}},
+
+    // Subscripts
+    {u'₀', {u'0'}},
+    {u'₁', {u'1'}},
+    {u'₂', {u'2'}},
+    {u'₃', {u'3'}},
+    {u'₄', {u'4'}},
+    {u'₅', {u'5'}},
+    {u'₆', {u'6'}},
+    {u'₇', {u'7'}},
+    {u'₈', {u'8'}},
+    {u'₉', {u'9'}},
+
+    // Superscripts. ¹ ² ³ are missing on purpose: every computer can receive them.
+    {u'⁰', {u'^', u'0'}},
+    {u'⁴', {u'^', u'4'}},
+    {u'⁵', {u'^', u'5'}},
+    {u'⁶', {u'^', u'6'}},
+    {u'⁷', {u'^', u'7'}},
+    {u'⁸', {u'^', u'8'}},
+    {u'⁹', {u'^', u'9'}},
+    {u'⁺', {u'^', u'+'}},
+    {u'⁻', {u'^', u'-'}},
+    {u'⁼', {u'^', u'='}},
+    {u'⁽', {u'^', u'('}},
+    {u'⁾', {u'^', u')'}},
+};
+
+const character_t *replacement_for(character_t c) {
+    for (uint8_t i = 0; i < ARRAY_SIZE(replacements); i++) {
+        if (replacements[i].character == c) return replacements[i].text;
+    }
+    return NULL;
+}

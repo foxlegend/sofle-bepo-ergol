@@ -1,5 +1,5 @@
 # Typing: from a key press to the computer.
-SRC += translator.c characters.c layouts.c host_layouts.c dead_keys.c character_sender.c
+SRC += translator.c characters.c layouts.c host_layouts.c dead_keys.c character_sender.c replacements.c
 SRC += auto_repeat.c thumb_shift.c custom_keycodes.c user_settings.c
 
 # Help: what each key does now, shared by both halves, the lights and the screens.

@@ -1,0 +1,2 @@
+# Windows only reads registry files with its own line endings.
+*.reg text eol=crlf

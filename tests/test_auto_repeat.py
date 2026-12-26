@@ -36,6 +36,18 @@ class AutoRepeatTest(TypingTestCase):
                     self.assertEqual(set(results["long"].text), {character})
                     self.assertFalse(results["long"].keys)
 
+    def test_replacement_repeats_as_a_whole(self):
+        """Holding ≤ gives <=<=<=, not <=====."""
+        user = Typist(Layout.ERGOL)
+        for host in FOREIGN_HOSTS:
+            keycode, _ = user.places["≤"]
+            key = user.keys[keycode]
+            held = press(user.key(ALTGR)) + press(user.key(SHIFT)) + press(key) + wait(LONG)
+            released = release(key) + release(user.key(SHIFT)) + release(user.key(ALTGR)) + wait(900)
+            result = play(host, Layout.ERGOL, {"≤": held + released})["≤"]
+            self.assertRegex(result.text, "^(<=){3,}$")
+            self.assertEqual((result.modifiers, result.keys), (0, frozenset()))
+
     def test_key_stays_down_when_the_computer_can_repeat(self):
         """A plain letter is left to the computer, which knows the user's favorite speed."""
         user = Typist(Layout.BEPO)

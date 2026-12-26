@@ -19,9 +19,3 @@ character_t to_upper_case(character_t c) {
             return is_lower_case(c) ? c - (u'a' - u'A') : c;
     }
 }
-
-character_t plain_equivalent(character_t c) {
-    if (c == NARROW_NO_BREAK_SPACE) return NO_BREAK_SPACE;
-    if (c == NO_BREAK_HYPHEN) return u'-';
-    return c;
-}

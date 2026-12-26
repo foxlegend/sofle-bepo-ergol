@@ -3,6 +3,7 @@
 
 #include QMK_KEYBOARD_H
 #include "host_layouts.h"
+#include "replacements.h"
 #include "user_settings.h"
 
 /** Changes the modifiers seen by the computer, and gives it time to notice. */
@@ -121,25 +122,18 @@ static void type_with_windows_hex_input(character_t c) {
     end_alt_code(num_lock_was_off);
 }
 
-/** Types a character through the Unicode input chosen in the settings, if there is one. */
-static void type_with_unicode_input(character_t c) {
+/** Types a character through the Unicode input chosen in the settings. Returns false if it is off. */
+static bool type_with_unicode_input(character_t c) {
     switch (user_settings()->unicode_input) {
         case UNICODE_INPUT_WINCOMPOSE:
             type_with_wincompose(c);
-            break;
+            return true;
         case UNICODE_INPUT_WINDOWS:
             type_with_windows_hex_input(c);
-            break;
+            return true;
         default:
-            break; // the user chose not to send these characters
+            return false;
     }
-}
-
-/** Replaces a character with its plain equivalent when it can only be sent as Unicode, and that is off. */
-static character_t sendable_character(character_t c) {
-    const user_settings_t *settings = user_settings();
-    const bool             can_send = settings->unicode_input != UNICODE_INPUT_OFF || host_find_key(settings->host, c);
-    return can_send ? c : plain_equivalent(c);
 }
 
 /** Sends a character that has its own key on the computer. Returns the keycode left down, or 0. */
@@ -158,18 +152,27 @@ static uint8_t press_host_key(host_key_t key, uint8_t shortcut_mods, uint8_t hel
     return 0;
 }
 
+/** Types the plain characters that stand for another one, if there are any. Same return value as sender_press(). */
+static uint8_t press_replacement(character_t c, uint8_t held_mods) {
+    const character_t *text = replacement_for(c);
+    if (!text) return 0;
+
+    const bool is_single = !text[1];
+    if (is_single) return sender_press(text[0], 0, held_mods);
+    for (; *text; text++) sender_type(*text, 0, held_mods); // nothing stays down: "<=" must repeat as a whole
+    return 0;
+}
+
 uint8_t sender_press(character_t c, uint8_t shortcut_mods, uint8_t held_mods) {
     if (!c) return 0;
-    c = sendable_character(c);
 
     const host_key_t key = host_find_key(user_settings()->host, c);
     if (key) return press_host_key(key, shortcut_mods, held_mods);
-
     if (shortcut_mods) return 0; // a shortcut on a character the computer does not know: ignore it
 
-    if (!type_with_host_dead_key(c) && !type_windows_1252_code(c)) type_with_unicode_input(c);
+    const bool was_typed = type_with_host_dead_key(c) || type_windows_1252_code(c) || type_with_unicode_input(c);
     set_host_mods(held_mods);
-    return 0;
+    return was_typed ? 0 : press_replacement(c, held_mods);
 }
 
 void sender_type(character_t c, uint8_t shortcut_mods, uint8_t held_mods) {
