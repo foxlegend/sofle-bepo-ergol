@@ -1,7 +1,7 @@
 # Code review
 
-**Scope:** the first public version (commit `682babb`), then the rewrite that followed. Firmware, tests, tools
-and web site.
+Two reviews: [the rewrite](#first-review-the-rewrite) of the first public version, then [what was added
+since](#second-review-what-was-added-since).
 
 **Method.** The findings use the decay risks and the *Symptom, Source, Consequence, Remedy* format of
 [brooks-lint](https://github.com/hyhmrright/brooks-lint): R1 cognitive overload, R2 change propagation, R3
@@ -14,6 +14,11 @@ documented**, private ones included.
 
 The reviewer, Claude, also wrote the code. Read this as a self-review, not as an outside opinion.
 
+## First review: the rewrite
+
+**Scope:** the first public version (commit `682babb`), then the rewrite that followed. Firmware, tests, tools
+and web site. The numbers and the score below date from that rewrite: they say nothing of what came later.
+
 | | Before | After |
 |---|---|---|
 | **Health Score** (balanced preset) | 61/100 | 97/100 |
@@ -23,7 +28,7 @@ The reviewer, Claude, also wrote the code. Read this as a self-review, not as an
 | Longest line of the site, data and texts aside | 868 characters | 164 characters |
 | Undocumented functions of the firmware | 64 of 98 | none, checked by a test |
 
-## How the rewrite was checked
+### How the rewrite was checked
 
 Behavior had to stay the same. The old and the new firmware ran on the same random scripts: key presses in every
 combination of settings, both halves, the four scenes. USB reports, LED colors and screens had to be identical,
@@ -33,9 +38,9 @@ This caught one mistake of the rewrite: a counter of the firefly scene had becom
 out early. Then eight faults were planted on purpose in the new code, to test the tests. Seven were detected. The
 eighth changed nothing at all: it was in a flag that had no effect, which was removed.
 
-## Findings of the first version, all fixed
+### Findings of the first version, all fixed
 
-### 🟡 Warning
+#### 🟡 Warning
 
 **R1 Cognitive Overload — Functions that did everything (Warning)**
 Symptom: `process_record_bepo_host()` took 142 lines and handled settings, accents, shortcuts, layers and sending.
@@ -85,7 +90,7 @@ Source: Code Complete — Layout and Style.
 Consequence: translating it, or fixing a game, meant rewriting it.
 Remedy: 33 small modules, texts in `js/locales`, data generated from the keymap.
 
-### 🟢 Suggestion
+#### 🟢 Suggestion
 
 **R3 Knowledge Duplication — The site had its own copy of the keymap (Suggestion)**
 Symptom: the labels of the keys were typed by hand in the page.
@@ -117,9 +122,66 @@ Source: Refactoring — Divergent Change.
 Consequence: a new setting touched the file where mistakes cost the most.
 Remedy: `setting_keys.c`, when the choice of the system brought the settings to twelve.
 
+## Second review: what was added since
+
+**Scope:** commits `83d3175` to `59ca3b3`: replacements of rare signs, macOS, Linux, computers that have bépo or Ergo-L,
+the other AZERTYs, the locks. The whole repository was read again.
+
+| | |
+|---|---|
+| Longest function of the firmware | 39 lines, the list of settings |
+| Functions over 40 lines | 0 |
+| Firmware files, functions | 69, 264 |
+| Undocumented functions | none |
+
+### Findings of the second review, all fixed
+
+#### 🟡 Warning
+
+**R4 Accidental Complexity — The screens never rested (Warning)**
+Symptom: QMK switches a screen off when its picture stays the same for a minute. The scenes always move. After thirty minutes
+without a key, all four were still playing, and the half without the cable kept its screen on while the computer slept.
+Source: Release It! — Steady State.
+Consequence: OLED screens that stay on all day wear out unevenly and keep a ghost of the picture.
+Remedy: `must_rest()` in `screen.c` and `IDLE_TIMEOUT`, shared with the lights. `RestTest` checks both halves.
+
+**R6 Domain Model Distortion — Advice that could lose letters (Warning)**
+Symptom: the guide advised to triple `SENDER_STEP_DELAY` for slow programs. It did not say that the keyboard reads no key
+during these steps.
+Source: The Pragmatic Programmer — Design by Contract.
+Consequence: É could have taken more than a quarter of a second, enough to swallow the next letter.
+Remedy: smaller advice, and the cost is written in the guide, in the header and in `KNOWN_GAPS.md`.
+
+**T3 Coverage Illusion — The speed went on falling after the exercise (Warning)**
+Symptom: the site measured the speed again each time the page was drawn, even once the text was finished.
+Source: Working Effectively with Legacy Code — Characterization Tests.
+Consequence: 180 words per minute became 95 after changing an option. The saved result was right.
+Remedy: the end of the attempt is remembered, and a browser test compares the numbers.
+
+#### 🟢 Suggestion
+
+**R5 Dependency Disorder — Fonts asked from another company (Suggestion)**
+Symptom: the pages loaded their fonts from Google.
+Source: Clean Architecture — Stable Dependencies Principle.
+Consequence: Google saw the address of each visitor, and the site looked different where it is blocked.
+Remedy: the fonts are in `docs/fonts/`. The browser tests fail if a page asks anything from another site.
+
+**R1 Cognitive Overload — Two passages hard to read (Suggestion)**
+Symptom: `encode()` packed all the settings in one line of 600 characters, and `clang-format` had broken the table of
+`editing_keys.c` in the middle of its keys.
+Source: Code Complete — Layout and Style.
+Consequence: a wrong bit there would have been hard to see.
+Remedy: one line per setting, and compile-time checks that each one fits in its bits.
+
 ## What remains
 
 ### 🟢 Suggestion
+
+**R2 Change Propagation — The memory of the settings is full (Suggestion)**
+Symptom: `user_settings.c` uses the 32 bits that QMK gives a keymap: 20 for a signature, 12 for the settings.
+Source: The Pragmatic Programmer — Reversibility.
+Consequence: another setting can't be added without changing the format, and the user may have to choose everything again.
+Remedy: `EECONFIG_USER_DATA_SIZE`, the day a setting is worth it.
 
 **R5 Dependency Disorder — Exercises keep their state in the module (Suggestion)**
 Symptom: `typing-exercise.js`, `gesture-exercise.js` and `games.js` hold their state in module variables.
