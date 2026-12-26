@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Maj du pouce : tapée, annulée, maintenue ; espace normale ou insécable
 exec(open('test.py').read().split('tot=0')[0]); import subprocess
 P_=lambda n:pos[B.index(n)] if n in B else pos[where[bych[n][0]][0]] if False else None

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 import sys,re
 sys.argv
 src=open('test.py').read().split('tot=0')[0]

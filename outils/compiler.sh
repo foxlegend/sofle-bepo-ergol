@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Compile le vrai moteur du clavier pour le PC, avec les vraies sources de QMK :
 #   t   : frappe        th : frappe, avec MODS_REPOS        vis : lumières et écrans
 set -e

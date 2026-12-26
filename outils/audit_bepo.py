@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 from chemins import *
 # Ce que le bépo officiel (xkb fr(bepo)) sait faire, et ce que donne notre clavier à la même place
 import re,sys

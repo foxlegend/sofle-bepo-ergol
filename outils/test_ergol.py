@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 from chemins import *
 import json,re,sys
 src_=open('test.py').read().split('tot=0')[0]; exec(src_)

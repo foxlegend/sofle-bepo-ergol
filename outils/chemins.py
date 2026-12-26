@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Emplacements communs aux tests et aux générateurs. À lancer depuis ce dossier.
 import os
 ICI = os.path.dirname(os.path.abspath(__file__))

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 src_=open('test_ergol.py').read().split("total=0")[0]; exec(src_)
 def tenir(c,ms): kc,lv=chars[c]; m=([SH] if lv&1 else [])+([AG] if lv in(2,3) else []); return (d(w2[DK])+u(w2[DK]) if lv>=4 else '')+''.join(map(d,m))+d(w2[kc])+'T %d\n'%ms+u(w2[kc])+''.join(map(u,m))+'T 900\n'
 for hn in ('US','AZERTY'):

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 from chemins import *
 import json,glob,math,re,sys
 from collections import Counter

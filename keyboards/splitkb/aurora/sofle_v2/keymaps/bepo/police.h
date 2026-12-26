@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Police 5 x 10 pour les écrans OLED. Lettres de base : glcdfont de QMK (GPL-2.0-or-later),
 // accents et pictogrammes dessinés pour cette keymap. Un entier = une colonne, bit 0 en haut.
 #pragma once

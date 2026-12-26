@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 from oled2 import *
 import subprocess,random,time
 random.seed(4)

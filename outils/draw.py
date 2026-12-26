@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 from chemins import *
 import json,re,subprocess
 from html import escape

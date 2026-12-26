@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Bépo : couverture complète, sur les trois PC et les trois modes d'envoi
 src_=open('test_ergol.py').read().split("ini='N 1")[0]; exec(src_)
 import gen_mortes as GM

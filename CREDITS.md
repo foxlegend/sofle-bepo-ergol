@@ -10,6 +10,7 @@ QMK dont il dépend.
 - **[Ergo-L](https://ergol.org)** : la disposition, sous licence WTFPL.
 - **[kalamine](https://github.com/OneDeadKey/kalamine)** : tables des touches mortes, reprises
   dans `mortes.h`, sous licence MIT reproduite ci-dessous.
+- **[Inter](https://rsms.me/inter/)** : police des aide-mémoire PDF, sous licence SIL Open Font License 1.1.
 - **X.Org** : tables Compose, pour le cornu et le crochet du bépo, et référence des tests.
 - La place du W vient de la keymap que schodet a partagée sur le forum bépo.
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 from chemins import *
 import re,unicodedata
 src=open(SRC+'/qmk_firmware/drivers/oled/glcdfont.c').read()
@@ -86,7 +87,7 @@ for i,p in enumerate(petits):
     G['⁰¹²³⁴⁵⁶⁷⁸⁹'[i]]=[x<<2 for x in g]; G['₀₁₂₃₄₅₆₇₈₉'[i]]=[x<<6 for x in g]
 if __name__=='__main__':
     it=sorted(G.items(),key=lambda t:ord(t[0]))
-    o=['// Police 5 x 10 pour les écrans OLED. Lettres de base : glcdfont de QMK (GPL-2.0-or-later),','// accents et pictogrammes dessinés pour cette keymap. Un entier = une colonne, bit 0 en haut.','#pragma once','typedef struct {','    uint16_t cp;','    uint16_t col[5];','} glyphe_t;','','// clang-format off','static const glyphe_t PROGMEM glyphes[] = {']
+    o=['// SPDX-License-Identifier: GPL-2.0-or-later','// Police 5 x 10 pour les écrans OLED. Lettres de base : glcdfont de QMK (GPL-2.0-or-later),','// accents et pictogrammes dessinés pour cette keymap. Un entier = une colonne, bit 0 en haut.','#pragma once','typedef struct {','    uint16_t cp;','    uint16_t col[5];','} glyphe_t;','','// clang-format off','static const glyphe_t PROGMEM glyphes[] = {']
     for c,g in it: o.append('    {0x%04X, {%s}},%s'%(ord(c),', '.join('0x%03X'%x for x in g),'' if 0xe000<=ord(c) else ' // '+(c if c!='\\' else 'barre oblique inverse')))
     o+=['};','// clang-format on','']
     open(KM+'/police.h','w').write('\n'.join(o))

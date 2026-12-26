@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 import scenes as Z,subprocess,os
 D,Up,P=Z.D,Z.Up,Z.pos
 K=lambda i:'K %d %d 1\n'%tuple(P[i])+'K %d %d 0\n'%tuple(P[i])

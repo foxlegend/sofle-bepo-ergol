@@ -1,14 +1,25 @@
 # Bépo et Ergo-L sur Aurora Sofle v2
 
+**Français** | [English](README.en.md)
+
 Un firmware QMK qui fait taper en **bépo** ou en **Ergo-L** sur un PC réglé en
 **US International** ou en **AZERTY**. C'est le clavier qui traduit : rien à installer
 sur l'ordinateur, et on change de disposition d'un geste.
 
 ![Le clavier et ses écrans pendant la frappe](docs/images/8-demo-animee.gif)
 
-*In English: a QMK keymap for the splitkb Aurora Sofle v2 (Liatris) that types bépo or
-Ergo-L on a computer set to US International or French AZERTY. The keyboard does the
-translation. Documentation is in French.*
+## Matériel visé
+
+| | |
+|---|---|
+| Clavier | **splitkb.com Aurora Sofle v2** (rev1), cible QMK `splitkb/aurora/sofle_v2/rev1` |
+| Microcontrôleur | **splitkb.com Liatris**, basé sur le **RP2040**, un par moitié |
+| Lumières | RGB par touche et éclairage du dessous |
+| Écrans | deux OLED de 128 × 32 pixels |
+| Molettes | une par moitié |
+
+Le fichier `.uf2` fourni ne convient qu'à ce matériel. Pour un autre contrôleur, il faut
+recompiler (voir plus bas).
 
 ## Ce qu'il sait faire
 
@@ -25,13 +36,10 @@ translation. Documentation is in French.*
 
 ## État du projet
 
-Le code est testé en simulation : le vrai moteur est compilé pour le PC, et ses frappes
-relues par un PC virtuel dans les trois réglages. **Il n'a pas encore été essayé sur un vrai
-clavier.** Gardez votre firmware actuel sous la main avant de flasher.
+Le firmware compile, et son moteur est testé en simulation : ses frappes sont relues par un
+PC virtuel dans les trois réglages. **Il n'a pas encore été essayé sur un vrai clavier.** Gardez votre firmware actuel sous la main avant de flasher.
 
 ## Installer
-
-Pour un Aurora Sofle v2 avec un contrôleur **Liatris**.
 
 1. Dans **Releases**, à droite de cette page, télécharger le fichier `.uf2`. GitHub le
    compile à chaque modification (onglet **Actions**).
@@ -79,4 +87,6 @@ décrits dans [`outils/`](outils/LISEZMOI.md).
 
 ## Licence
 
-GPL, version 2 ou ultérieure. Sources et remerciements dans [CREDITS.md](CREDITS.md).
+[GPL-2.0-or-later](LICENSE) : une licence libre et open source, la même que celle de QMK. Vous
+pouvez utiliser, modifier et redistribuer ce projet, à condition de garder la même licence et
+de fournir les sources. Emprunts et remerciements : [CREDITS.md](CREDITS.md).

@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Compile puis lance tous les tests. S'arrête au premier écart.
 set -e
 cd "$(dirname "$0")"

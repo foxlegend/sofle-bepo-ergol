@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 from chemins import *
 import re,tomllib
 d=tomllib.load(open(SRC+'/ergol/keymaps/fr/ergol.toml','rb'))

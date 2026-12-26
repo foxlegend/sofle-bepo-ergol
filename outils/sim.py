@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 from chemins import *
 import re,subprocess,unicodedata,json,itertools,random
 Q=SRC+'/qmk_firmware/quantum/'

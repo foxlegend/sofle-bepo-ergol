@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Récupère les sources dont les tests ont besoin, aux versions vérifiées.
 set -e
 cd "$(dirname "$0")"
