@@ -23,7 +23,7 @@ let attempt = null;
 
 /** Starts counting from zero, on a new text. */
 function newAttempt(text) {
-    return { target: [...text], typed: [], startTime: 0, keystrokes: 0, mistakes: {}, bepoReflexes: 0, isFinished: false };
+    return { target: [...text], typed: [], startTime: 0, endTime: 0, keystrokes: 0, mistakes: {}, bepoReflexes: 0, isFinished: false };
 }
 
 /** Returns the layout to draw: the one of the course, or the one chosen in the layers course. */
@@ -39,7 +39,7 @@ function shownLayout() {
 function measure() {
     const mistakeCount = Object.values(attempt.mistakes).reduce((sum, count) => sum + count, 0);
     const accuracy = attempt.keystrokes ? Math.max(0, 100 * (1 - mistakeCount / attempt.keystrokes)) : 100;
-    const elapsed = performance.now() - attempt.startTime;
+    const elapsed = (attempt.endTime || performance.now()) - attempt.startTime;
     const isMeasurable = attempt.startTime && elapsed > MIN_TIME;
     const speed = isMeasurable ? attempt.typed.length / CHARACTERS_PER_WORD / (elapsed / 60000) : 0;
     return { accuracy, speed, mistakeCount };
@@ -177,6 +177,7 @@ function countNewCharacters(typed) {
 /** Saves the result once the whole text is typed. */
 function finish() {
     attempt.isFinished = true;
+    attempt.endTime = performance.now();
     const { accuracy, speed } = measure();
     addSession({ course, lesson: lesson.id, accuracy, speed, mistakes: attempt.mistakes });
     onFinished();

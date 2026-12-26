@@ -1,0 +1,23 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* The fonts, served with the site: visitors ask nothing from anybody else. Their license is in fonts/OFL.txt. */
+
+@font-face {
+    font-family: "Red Hat Display";
+    src: url("../fonts/RedHatDisplay-VF.woff2") format("woff2");
+    font-weight: 300 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Red Hat Text";
+    src: url("../fonts/RedHatText-VF.woff2") format("woff2");
+    font-weight: 300 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Red Hat Mono";
+    src: url("../fonts/RedHatMono-VF.woff2") format("woff2");
+    font-weight: 300 700;
+    font-display: swap;
+}

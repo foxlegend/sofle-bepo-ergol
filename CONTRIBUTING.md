@@ -6,6 +6,7 @@
 |---|---|
 | `keyboards/.../bepo_ergol/` | the firmware, see below |
 | `docs/` | the web site, as served by GitHub Pages: no build step |
+| `docs/fonts/` | the fonts of the site, as published by Red Hat |
 | `docs/images/`, `docs/print/` | generated images and printable sheets, one folder per language |
 | `tests/` | tests of the firmware (`test_*.py`) and of the site (`site/`) |
 | `tests/simulator/` | programs that run the real firmware on a PC |

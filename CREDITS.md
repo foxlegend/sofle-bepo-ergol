@@ -10,8 +10,8 @@ depends on.
 - **[kalamine](https://github.com/OneDeadKey/kalamine)**: the dead key tables of `dead_key_tables.h`, under the
   MIT license copied below.
 - **[Inter](https://rsms.me/inter/)**: font of the images and printable sheets, and
-  **[Red Hat Display, Text and Mono](https://github.com/RedHatOfficial/RedHatFont)**: fonts of the web site. SIL
-  Open Font License 1.1.
+  **[Red Hat Display, Text and Mono](https://github.com/RedHatOfficial/RedHatFont)**: fonts of the web site, unmodified in
+  `docs/fonts/` with their license. SIL Open Font License 1.1.
 - **X.Org**: Compose tables, for the horn and hook of bépo, and the reference of the tests.
 - **[CLDR](https://cldr.unicode.org)**, by Unicode: description of the layouts of macOS, used by the tests. Unicode
   License. **[libxkbcommon](https://xkbcommon.org)** runs the layouts of Linux in the tests.

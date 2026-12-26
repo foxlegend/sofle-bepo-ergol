@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 const { chromium } = (await import(process.env.PLAYWRIGHT ?? "playwright-core")).default;
 
 const SITE = fileURLToPath(new URL("../../docs", import.meta.url));
-const CONTENT_TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".gif": "image/gif", ".pdf": "application/pdf" };
+const CONTENT_TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".gif": "image/gif", ".pdf": "application/pdf", ".woff2": "font/woff2" };
 
 // Gives the tests a view on the game in progress, which the site keeps to itself.
 const TEST_WINDOW = "\nglobalThis.gameUnderTest = { get game() { return game; }, get state() { return state; }, get score() { return score; } };\n";
@@ -40,8 +40,10 @@ function serve(request, response) {
 async function open(hash, { language = "en", width = 1180, colorScheme = "light" } = {}) {
     const context = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme });
     const page = await context.newPage();
-    // The fonts come from the network: the tests do without.
-    await page.route(/fonts\.googleapis\.com/, (route) => route.fulfill({ contentType: "text/css", body: "" }));
+    // The site tells nobody else about its visitors.
+    page.on("request", (request) => {
+        if (!request.url().startsWith(address)) errors.push(`request to another site: ${request.url()}`);
+    });
     page.on("pageerror", (error) => errors.push(`${error.message} ${error.stack?.split("\n")[1]}`));
     await page.goto(`${address}/?lang=${language}#${hash}`);
     await page.waitForTimeout(200);
@@ -131,6 +133,16 @@ describe("exercises", () => {
             assert.match(await page.textContent("#typing-status"), /100%.*(Passed|Accurate)/);
         }
         await page.close();
+    });
+
+    test("typing: the speed no longer changes once the text is finished", async () => {
+        const page = await open("bepo");
+        await typeTarget(page);
+        await page.waitForTimeout(1300);
+        const before = await page.textContent("#typing-status");
+        await page.waitForTimeout(1300);
+        await page.click("#show-key");
+        assert.equal(await page.textContent("#typing-status"), before);
     });
 
     test("the next key is shown for every lesson", async () => {
