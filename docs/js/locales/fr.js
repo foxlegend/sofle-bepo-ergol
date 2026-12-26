@@ -24,7 +24,7 @@ export const FRENCH = withNoBreakSpaces({
     },
     home: {
         title: 'Taper en bépo ou en <span class="nowrap">Ergo-L</span> là où on ne peut pas les installer',
-        lead: "L’ordinateur reste en US International ou en AZERTY. C’est le clavier qui traduit chaque touche : rien à installer, aucune autorisation à demander.",
+        lead: "L’ordinateur reste en US International ou en AZERTY. C’est le clavier qui traduit chaque touche : il n’y a rien à installer.",
         train: "Commencer l’entraînement",
         source: "Firmware et code source",
         demo: "Le clavier, ses lumières et ses deux écrans pendant la frappe",

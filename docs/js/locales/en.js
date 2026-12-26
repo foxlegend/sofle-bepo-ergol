@@ -17,7 +17,7 @@ export const ENGLISH = {
     },
     home: {
         title: 'Type in bépo or <span class="nowrap">Ergo-L</span> on computers where you can’t install them',
-        lead: "The computer stays in US International or AZERTY. The keyboard itself translates every key: nothing to install, no permission to ask.",
+        lead: "The computer stays in US International or AZERTY. The keyboard itself translates every key: there is nothing to install.",
         train: "Start training",
         source: "Firmware and source code",
         demo: "The keyboard, its lights and its two screens while someone types",
