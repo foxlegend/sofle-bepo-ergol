@@ -4,9 +4,11 @@
 #include QMK_KEYBOARD_H
 
 // QMK gives a keymap 32 bits of persistent memory. The upper bits hold a signature, so that a
-// value written by another firmware is ignored. New bits are added at the end, 0 being the former
-// behavior: settings saved by an older version still load. Hence the layout of the
+// value written by another firmware is ignored. New bits were added at the end, 0 being the former
+// behavior, so that settings saved by an older version still load. Hence the layout of the
 // computer and the Unicode input in two parts.
+//
+// All the bits are taken: another setting needs a shorter signature, or EECONFIG_USER_DATA_SIZE.
 #define SIGNATURE 0xBE900000UL
 #define SIGNATURE_MASK 0xFFFFF000UL
 
@@ -20,6 +22,11 @@
 #define SYSTEM_SHIFT 9 // 2 bits
 #define HOST_HIGH_SHIFT 11
 
+_Static_assert(HOST_LAYOUT_COUNT <= 8, "the layout of the computer has 3 bits");
+_Static_assert(UNICODE_INPUT_COUNT <= 4, "the Unicode input has 2 bits");
+_Static_assert(SCENE_COUNT <= 4, "the scene has 2 bits");
+_Static_assert(SYSTEM_COUNT <= 4, "the system has 2 bits");
+
 static user_settings_t current = {
     .host          = {SYSTEM_WINDOWS, HOST_US},
     .layout        = LAYOUT_BEPO,
@@ -31,7 +38,17 @@ static user_settings_t current = {
 
 /** Packs the settings into the 32 bits of persistent memory. */
 static uint32_t encode(const user_settings_t *settings) {
-    return SIGNATURE | (uint32_t)(settings->host.layout & 3) << HOST_LOW_SHIFT | (uint32_t)(settings->unicode_input & 1) << UNICODE_LOW_SHIFT | (uint32_t)!settings->help_colors << NO_HELP_COLORS_SHIFT | (uint32_t)settings->pinned_sheet << PINNED_SHEET_SHIFT | (uint32_t)settings->scene << SCENE_SHIFT | (uint32_t)settings->layout << LAYOUT_SHIFT | (uint32_t)(settings->unicode_input >> 1) << UNICODE_HIGH_SHIFT | (uint32_t)settings->host.system << SYSTEM_SHIFT | (uint32_t)(settings->host.layout >> 2) << HOST_HIGH_SHIFT;
+    uint32_t raw = SIGNATURE;
+    raw |= (settings->host.layout & 3) << HOST_LOW_SHIFT;
+    raw |= (settings->host.layout >> 2) << HOST_HIGH_SHIFT;
+    raw |= (settings->unicode_input & 1) << UNICODE_LOW_SHIFT;
+    raw |= (settings->unicode_input >> 1) << UNICODE_HIGH_SHIFT;
+    raw |= !settings->help_colors << NO_HELP_COLORS_SHIFT;
+    raw |= settings->pinned_sheet << PINNED_SHEET_SHIFT;
+    raw |= settings->scene << SCENE_SHIFT;
+    raw |= settings->layout << LAYOUT_SHIFT;
+    raw |= settings->host.system << SYSTEM_SHIFT;
+    return raw;
 }
 
 /** Unpacks persistent memory. Leaves the settings untouched when the value is not ours. */

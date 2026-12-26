@@ -6,11 +6,13 @@
 #include "typing_method.h"
 
 /** Animated scene shown on the screens while typing. */
-typedef enum { SCENE_AURORA,
-               SCENE_GARDEN,
-               SCENE_FIREFLIES,
-               SCENE_GALAXY,
-               SCENE_COUNT } scene_id_t;
+typedef enum {
+    SCENE_AURORA,
+    SCENE_GARDEN,
+    SCENE_FIREFLIES,
+    SCENE_GALAXY,
+    SCENE_COUNT,
+} scene_id_t;
 
 /** Everything the keyboard remembers. */
 typedef struct {

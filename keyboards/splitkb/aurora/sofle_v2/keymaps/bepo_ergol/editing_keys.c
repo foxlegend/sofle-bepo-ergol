@@ -9,18 +9,16 @@ typedef struct {
     uint16_t on_mac; // macOS
 } editing_shortcut_t;
 
+/** Place of a key in the table below. */
+#define RANK(keycode) ((keycode) - EDITING_KEY_FIRST)
+
 static const editing_shortcut_t editing_shortcuts[EDITING_KEY_COUNT] = {
-    [WORD_LEFT - EDITING_KEY_FIRST] = {C(KC_LEFT), A(KC_LEFT)},
-    [WORD_RIGHT -
-        EDITING_KEY_FIRST]          = {C(KC_RGHT), A(KC_RGHT)},
-    [ERASE_WORD -
-        EDITING_KEY_FIRST]          = {C(KC_BSPC), A(KC_BSPC)},
-    [LINE_START -
-        EDITING_KEY_FIRST]          = {KC_HOME, G(KC_LEFT)},
-    [LINE_END -
-        EDITING_KEY_FIRST]          = {KC_END, G(KC_RGHT)},
-    [SCREENSHOT -
-        EDITING_KEY_FIRST]          = {KC_PSCR, G(S(KC_5))},
+    [RANK(WORD_LEFT)]  = {C(KC_LEFT), A(KC_LEFT)},
+    [RANK(WORD_RIGHT)] = {C(KC_RGHT), A(KC_RGHT)},
+    [RANK(ERASE_WORD)] = {C(KC_BSPC), A(KC_BSPC)},
+    [RANK(LINE_START)] = {KC_HOME, G(KC_LEFT)},
+    [RANK(LINE_END)]   = {KC_END, G(KC_RGHT)},
+    [RANK(SCREENSHOT)] = {KC_PSCR, G(S(KC_5))},
 };
 
 uint8_t main_shortcut_mod(host_system_t system) {
@@ -28,7 +26,7 @@ uint8_t main_shortcut_mod(host_system_t system) {
 }
 
 void editing_key_send(uint16_t keycode, host_system_t system, bool pressed) {
-    const editing_shortcut_t *shortcut = &editing_shortcuts[keycode - EDITING_KEY_FIRST];
+    const editing_shortcut_t *shortcut = &editing_shortcuts[RANK(keycode)];
     const uint16_t            sent     = system == SYSTEM_MACOS ? shortcut->on_mac : shortcut->on_pc;
     if (pressed) {
         register_code16(sent);

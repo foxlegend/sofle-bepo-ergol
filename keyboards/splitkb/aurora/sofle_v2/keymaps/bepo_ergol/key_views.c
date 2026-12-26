@@ -45,7 +45,7 @@ static const fixed_view_t fixed_views[] = {
 
 static const key_view_t nothing = {ROLE_OFF, NO_CHARACTER};
 
-/** Tells whether a character is a letter with an accent, or one of the French ligatures. */
+/** Tells whether a character is a letter with an accent, œ or a sharp s. */
 static bool is_accented_letter(character_t c) {
     const bool latin_1 = c >= u'À' && c <= u'ÿ' && c != u'×' && c != u'÷';
     return latin_1 || c == u'Œ' || c == u'œ' || c == u'ẞ';
