@@ -12,6 +12,7 @@ from .support.computer import Host
 from .support.session import settings_script
 from .support.typist import SHIFT, SPACE, THUMB_SHIFT, Layout, Typist, keycode
 
+WITHOUT_NO_BREAK_SPACE = (Host.LINUX_US, Host.LINUX_AZERTY_BASIC, Host.LINUX_AZERTY_PLAIN)
 FORGOTTEN = 2200  # ms: more than ONESHOT_TIMEOUT
 
 
@@ -73,8 +74,8 @@ class ThumbShiftTest(unittest.TestCase):
             self.assertEqual([report for report in sent if report[1]], [(0, [keycode("KC_SPACE")])])
 
     def test_held_shift_gives_a_no_break_space(self):
-        """Holding Shift is deliberate. Only US International on Linux lacks this space."""
-        for typist, play in self.for_each_setup([host for host in Host if host != Host.LINUX_US]):
+        """Holding Shift is deliberate. Three layouts of Linux lack this space."""
+        for typist, play in self.for_each_setup([host for host in Host if host not in WITHOUT_NO_BREAK_SPACE]):
             sent = play(typist.hold(THUMB_SHIFT, typist.tap(SPACE)))
             self.assertNotIn((0, [keycode("KC_SPACE")]), sent)
             self.assertEqual(sent[-1], (0, []), "something stays pressed")

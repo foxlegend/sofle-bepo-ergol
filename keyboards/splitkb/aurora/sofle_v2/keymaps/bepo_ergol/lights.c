@@ -59,10 +59,13 @@ static const color_t settings_layer_color = {120, 120, 120};
 
 /** Underglow at rest: it tells which layout the computer is supposed to use. */
 static const color_t host_colors[HOST_LAYOUT_COUNT] = {
-    [HOST_US]     = {0, 40, 255},
-    [HOST_AZERTY] = {130, 130, 130},
-    [HOST_BEPO]   = {140, 0, 255},
-    [HOST_ERGOL]  = {255, 0, 90},
+    [HOST_US]              = {0, 40, 255},
+    [HOST_AZERTY]          = {130, 130, 130},
+    [HOST_BEPO]            = {140, 0, 255},
+    [HOST_ERGOL]           = {255, 0, 90},
+    [HOST_AZERTY_STANDARD] = {130, 130, 130},
+    [HOST_AZERTY_BASIC]    = {130, 130, 130},
+    [HOST_AZERTY_PLAIN]    = {130, 130, 130},
 };
 
 static const color_t wave_colors[] = {

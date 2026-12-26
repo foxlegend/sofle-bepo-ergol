@@ -2,6 +2,7 @@
 #include "character_sender.h"
 
 #include QMK_KEYBOARD_H
+#include "host_locks.h"
 #include "replacements.h"
 #include "typing_method.h"
 #include "user_settings.h"
@@ -35,14 +36,19 @@ static uint8_t mods_for_key(host_key_t key, uint8_t shortcut_mods, uint8_t held_
     return mods;
 }
 
-/** Taps a key with exactly the modifiers it needs, and ★ before it if needed. */
+/** Taps a key with exactly the modifiers it needs, and ★ or Caps Lock before it if needed. */
 static void tap_host_key(host_key_t key) {
     if (key & HOST_KEY_AFTER_STAR) {
         set_host_mods(0);
         tap_key(HOST_STAR_KEYCODE);
     }
+    if (key & HOST_KEY_CAPS_LOCK) {
+        set_host_mods(0);
+        host_lock_tap(LOCK_CAPS);
+    }
     set_host_mods(mods_for_key(key, 0, 0));
     tap_key(HOST_KEYCODE(key));
+    if (key & HOST_KEY_CAPS_LOCK) host_lock_tap(LOCK_CAPS);
 }
 
 /**
@@ -51,9 +57,9 @@ static void tap_host_key(host_key_t key) {
  * @return true if Num Lock had to be switched on, to be passed to end_alt_code()
  */
 static bool begin_alt_code(void) {
-    const bool num_lock_was_off = !host_keyboard_led_state().num_lock;
+    const bool num_lock_was_off = !host_lock_is_on(LOCK_NUM);
     set_host_mods(0);
-    if (num_lock_was_off) tap_key(KC_NUM_LOCK);
+    if (num_lock_was_off) host_lock_tap(LOCK_NUM);
     set_host_mods(MOD_BIT(KC_LALT));
     return num_lock_was_off;
 }
@@ -61,7 +67,7 @@ static bool begin_alt_code(void) {
 /** Ends a code on the number pad: releasing Alt makes Windows type the character. */
 static void end_alt_code(bool num_lock_was_off) {
     set_host_mods(0);
-    if (num_lock_was_off) tap_key(KC_NUM_LOCK);
+    if (num_lock_was_off) host_lock_tap(LOCK_NUM);
 }
 
 /** Returns the number pad key of a digit from 0 to 9. */
@@ -141,7 +147,7 @@ static uint8_t press_host_key(host_key_t key, uint8_t shortcut_mods, uint8_t hel
     const bool    needs_space = (key & HOST_KEY_DEAD) && !shortcut_mods;
     const uint8_t mods        = mods_for_key(key, shortcut_mods, held_mods);
 
-    if (key & HOST_KEY_AFTER_STAR) {
+    if (key & (HOST_KEY_AFTER_STAR | HOST_KEY_CAPS_LOCK)) {
         tap_host_key(key);
         set_host_mods(held_mods);
         return 0;
@@ -195,6 +201,7 @@ static void type_sequence(typing_method_t method, character_t c, host_sequence_t
 
 uint8_t sender_press(character_t c, uint8_t shortcut_mods, uint8_t held_mods) {
     if (!c) return 0;
+    host_locks_release_caps();
 
     const user_settings_t *settings = user_settings();
     host_sequence_t        keys;

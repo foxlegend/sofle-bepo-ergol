@@ -8,7 +8,7 @@
 /** Keys of the Settings layer. Each choice is saved. */
 enum setting_keycode {
     SET_HOST_US = QK_USER + 0x60, // the computer uses a US layout
-    SET_HOST_FR,                  // the computer uses AZERTY
+    SET_HOST_FR,                  // the computer uses AZERTY. Again for the next AZERTY of the system
     SET_HOST_BEPO,                // the computer has bépo
     SET_HOST_ERGOL,               // the computer has Ergo-L
     SET_UNICODE,                  // next Unicode input among those of the system

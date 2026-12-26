@@ -66,7 +66,7 @@ class ThumbKeysTest(TypingTestCase):
             "Caps Lock": (caps_lock + user.tap("a") + star + user.tap("s") + user.tap("1") + caps_lock, "AÉ1"),
         }
         for host in Host:
-            expected = {name: case for name, case in cases.items() if name != "¯ then ★ z"}  # needs Unicode input
+            expected = {name: (script, expected_text(text, host)) for name, (script, text) in cases.items()}
             self.assert_typed(host, Layout.ERGOL, expected)
 
     def test_caps_lock_in_bepo(self):
@@ -75,7 +75,9 @@ class ThumbKeysTest(TypingTestCase):
         caps_lock = user.hold(NAVIGATION, tap(find_key("NAVIGATION", "KC_CAPS")))
         typed = "".join(user.type(character) for character in 'aéœ"A,')
         for host in Host:
-            self.assert_typed(host, Layout.BEPO, {"Caps Lock": (caps_lock + typed + caps_lock, "AÉŒ1a,")})
+            self.assert_typed(
+                host, Layout.BEPO, {"Caps Lock": (caps_lock + typed + caps_lock, expected_text("AÉŒ1a,", host))}
+            )
 
     def test_backspace_repeats_after_a_tap(self):
         """Tap then hold at once repeats Backspace; after a pause, holding opens the layer again."""

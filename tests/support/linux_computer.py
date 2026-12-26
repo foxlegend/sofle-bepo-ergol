@@ -14,19 +14,23 @@ from .computer import ALT, CTRL, GUI, SHIFT, Computer, HostLayout, UnicodeInput
 from .reference_layouts import keycodes_by_x11_name
 
 # The layouts to choose in the settings: "English (US, intl., with dead keys)", "French (alt.)",
-# "French (BEPO)" and "French (Ergo-L)", as (layout, variant).
+# "French (BEPO)" and "French (Ergo-L)", then "French (AZERTY, AFNOR)",
+# "French" and "French (AZERTY)", as (layout, variant).
 _VARIANTS = {
     HostLayout.US: ("us", "intl"),
     HostLayout.AZERTY: ("fr", "oss"),
     HostLayout.BEPO: ("fr", "bepo"),
     HostLayout.ERGOL: ("fr", "ergol"),
+    HostLayout.AZERTY_STANDARD: ("fr", "afnor"),
+    HostLayout.AZERTY_BASIC: ("fr", ""),
+    HostLayout.AZERTY_PLAIN: ("fr", "azerty"),
 }
 
 _LOCALE = b"en_US.UTF-8"
 
 # X11 names of the modifiers, in the order of their bits in a USB report.
 _MODIFIER_NAMES = ("LCTL", "LFSH", "LALT", "LWIN", "RCTL", "RTSH", "RALT", "RWIN")
-_OTHER_KEYS = {"KC_NUHS": "BKSL", "KC_ENTER": "RTRN"}
+_OTHER_KEYS = {"KC_NUHS": "BKSL", "KC_ENTER": "RTRN", "KC_CAPS": "CAPS"}
 
 # Values of libxkbcommon.
 _KEY_UP, _KEY_DOWN = 0, 1
@@ -88,19 +92,22 @@ class _Keyboard:
         """Presses or releases a key, for its effect on the modifiers."""
         self.library.xkb_state_update_key(self.state, self.code(x11_name), _KEY_DOWN if is_down else _KEY_UP)
 
+    def tap(self, x11_name):
+        """Presses and releases a key."""
+        self.move(x11_name, True)
+        self.move(x11_name, False)
+
     def symbol(self, x11_name):
         """Returns what a key gives under the current modifiers, as a number of X11."""
         return self.library.xkb_state_key_get_one_sym(self.state, self.code(x11_name))
 
     def symbol_after(self, dead_key, x11_name, shift):
         """Returns what a key gives right after ★."""
-        for is_down in (True, False):
-            self.move(dead_key, is_down)
+        self.tap(dead_key)
         if shift:
             self.move("LFSH", True)
         symbol = self.symbol(x11_name)
-        for is_down in (True, False):
-            self.move(x11_name, is_down)
+        self.tap(x11_name)
         if shift:
             self.move("LFSH", False)
         return symbol
@@ -146,6 +153,11 @@ def linux_characters(layout):
         for modifier in held:
             keyboard.move(modifier, False)
 
+    # On an é key without É, Caps Lock gives it.
+    keyboard.tap("CAPS")
+    symbols |= {keyboard.symbol(name) for name in names}
+    keyboard.tap("CAPS")
+
     # What comes after ★ can be a dead key, but can't follow one.
     after_star = set()
     if star := next((name for name in names if keyboard.symbol(name) == _STAR), None):
@@ -172,6 +184,8 @@ class LinuxComputer(Computer):
 
     def __post_init__(self):
         self._keyboard = _Keyboard(self.host.layout)
+        if self.caps_lock:
+            self._keyboard.tap("CAPS")
 
     def _change_modifiers(self, modifiers):
         """Tells the library which modifiers moved."""
@@ -185,6 +199,9 @@ class LinuxComputer(Computer):
         assert name, f"key {keycode} means nothing in a text on Linux"
         symbol = self._keyboard.symbol(name)
         self._keyboard.move(name, True)
+        if name == "CAPS":
+            self.caps_lock = not self.caps_lock
+            return
         if symbol == _STAR:
             self.pending_accent = "★"  # the library ignores it as an accent: it only opens other levels
             self._keyboard.feed(symbol)

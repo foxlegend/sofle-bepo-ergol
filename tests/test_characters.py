@@ -21,7 +21,7 @@ BEPO_CHARACTERS_ON_LAYERS = {
 }
 
 # What French has beyond ASCII.
-FRENCH = "éèêëàâçîïôùûüœæÉÈÊÀÇŒ«»’€"
+FRENCH = "éèêëàâçîïôùûüœæÉÈÊÀÇŒÆ«»’€…–—"
 
 PANGRAM = (
     "Dès Noël, où un zéphyr haï me vêt de glaçons würmiens, je dîne d’exquis rôtis de bœuf au kir, à l’aÿ d’âge "
@@ -90,23 +90,33 @@ class CharactersTest(TypingTestCase):
             self.assert_typed(host, Layout.ERGOL, in_ergol)
 
     def test_what_french_needs(self):
-        """French needs no replacement and no Unicode input, except … – — on a Linux set to US International."""
-        for host in Host:
-            for layout in Layout:
-                user = Typist(layout)
-                cases = {
-                    c: ("".join(user.type_place(*place) for place in user.spell(c)), c)
-                    for c in "éèêëàâçîïôùûüœæÉÈÊÀÇŒ«»’€"
-                }
-                if host != Host.LINUX_US:
-                    cases |= {c: (user.type(c), c) for c in "…–—"}
-                self.assert_typed(host, layout, cases)
+        """French needs no replacement and no Unicode input, except for a few signs on three layouts of Linux."""
+        missing = {
+            Host.LINUX_US: "…–—",
+            Host.LINUX_AZERTY_BASIC: "œŒ…–—",
+            Host.LINUX_AZERTY_PLAIN: "œŒæÆ«»’…–—",
+        }
+        for host, layout in itertools.product(Host, Layout):
+            user = Typist(layout)
+            signs = [sign for sign in FRENCH if sign not in missing.get(host, "")]
+            cases = {sign: ("".join(user.type_place(*place) for place in user.spell(sign)), sign) for sign in signs}
+            self.assert_typed(host, layout, cases)
+
+    def test_caps_lock_of_the_computer(self):
+        """Left on from another keyboard, it is switched off, and ours still works."""
+        for host, layout in itertools.product(Host, Layout):
+            user = Typist(layout)
+            caps_lock = user.hold(NAVIGATION, tap(find_key("NAVIGATION", "KC_CAPS")))
+            typed = "".join(user.tap(letter) for letter in "ab")
+            cases = {"letters": (typed, "ab"), "ours": (caps_lock + typed + caps_lock + typed, "ABab")}
+            self.assert_typed(host, layout, cases, caps_lock=True)
 
     def test_num_lock_does_not_matter(self):
         """Alt codes need Num Lock: the keyboard turns it on when it is off, then off again."""
         typist = Typist(Layout.BEPO)
         for host in (Host.WINDOWS_US, Host.WINDOWS_AZERTY):
             cases = {c: (typist.type(c), c) for c in "œ…–—“”Éç"}
+            cases["several at once"] = typist.type("œ") * 3 + typist.type("…"), "œœœ…"  # faster than the light
             self.assert_typed(host, Layout.BEPO, cases, num_lock=False)
 
 

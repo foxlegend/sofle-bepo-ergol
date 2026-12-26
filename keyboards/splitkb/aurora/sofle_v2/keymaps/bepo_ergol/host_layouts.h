@@ -18,6 +18,10 @@ typedef enum {
     HOST_AZERTY, // Windows "French (Legacy, AZERTY)", Linux "French (alt.)", macOS "French"
     HOST_BEPO,   // bépo is installed there: version 1.0 on Linux, 1.1 elsewhere
     HOST_ERGOL,  // Ergo-L is installed there
+    // The other AZERTYs. See host_exists() for the systems that have them.
+    HOST_AZERTY_STANDARD, // French standard of 2019: "French (Standard, AZERTY)", Linux "French (AZERTY, AFNOR)"
+    HOST_AZERTY_BASIC,    // Linux "French"
+    HOST_AZERTY_PLAIN,    // Linux "French (AZERTY)", with little more than what is printed on the keys
     HOST_LAYOUT_COUNT,
 } host_layout_t;
 
@@ -35,6 +39,7 @@ typedef uint16_t host_key_t;
 #define HOST_KEY_ALTGR 0x200      // press it with AltGr, which is Option on a Mac
 #define HOST_KEY_DEAD 0x400       // a dead key there: a space must follow to get the character alone
 #define HOST_KEY_AFTER_STAR 0x800 // tap ★ before it, on a computer that has Ergo-L
+#define HOST_KEY_CAPS_LOCK 0x1000 // switch Caps Lock on for it: on Linux, this gives É on the é key
 #define HOST_STAR_KEYCODE KC_O    // where Ergo-L has ★
 #define HOST_KEYCODE(key) ((uint8_t)((key) & 0xFF))
 
@@ -43,6 +48,15 @@ typedef struct {
     host_key_t dead_key;
     host_key_t letter;
 } host_sequence_t;
+
+/** Tells whether a layout is an AZERTY. */
+bool host_layout_is_azerty(host_layout_t layout);
+
+/** Tells whether a system has a layout. */
+bool host_exists(host_t host);
+
+/** Returns the AZERTY to choose next, in a loop, starting with the usual one. */
+host_layout_t host_next_azerty(host_t host);
 
 /** Returns the key that gives a character or a dead key, or NO_HOST_KEY. */
 host_key_t host_find_key(host_t host, character_t c);

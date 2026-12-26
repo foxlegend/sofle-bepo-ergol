@@ -78,9 +78,12 @@ static key_view_t setting_view(uint16_t keycode, const keyboard_status_t *status
 #define SETTING(is_active, symbol) ((key_view_t){(is_active) ? ROLE_ACTIVE_SETTING : ROLE_SETTING, symbol})
     static const character_t unicode_symbols[UNICODE_INPUT_COUNT] = {
         [UNICODE_INPUT_OFF] = u'-', [UNICODE_INPUT_WINCOMPOSE] = u'W', [UNICODE_INPUT_HEX] = u'H'};
+    // Which AZERTY: the usual one, the new standard, or on Linux the basic and plain ones.
+    static const character_t azerty_symbols[HOST_LAYOUT_COUNT] = {
+        [HOST_US] = u'F', [HOST_AZERTY] = u'F', [HOST_BEPO] = u'F', [HOST_ERGOL] = u'F', [HOST_AZERTY_STANDARD] = u'N', [HOST_AZERTY_BASIC] = u'B', [HOST_AZERTY_PLAIN] = u'P'};
     switch (keycode) {
         case SET_HOST_US: return SETTING(status->host_layout == HOST_US, u'U');
-        case SET_HOST_FR: return SETTING(status->host_layout == HOST_AZERTY, u'F');
+        case SET_HOST_FR: return SETTING(host_layout_is_azerty(status->host_layout), azerty_symbols[status->host_layout]);
         case SET_HOST_BEPO: return SETTING(status->host_layout == HOST_BEPO, u'B');
         case SET_HOST_ERGOL: return SETTING(status->host_layout == HOST_ERGOL, u'E');
         case SET_LAYOUT_BEPO: return SETTING(status->layout == LAYOUT_BEPO, u'b');

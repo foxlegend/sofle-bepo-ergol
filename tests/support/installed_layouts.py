@@ -20,7 +20,7 @@ from .reference_layouts import characters_by_keysym, standard_bepo, standard_bep
 _X11_NAMES = {
     **{"´": "acute", "`": "grave", "^": "circumflex", "¨": "diaeresis", "~": "tilde", "¸": "cedilla"},
     **{"˚": "abovering", "ˇ": "caron", "˘": "breve", "¯": "macron", "˛": "ogonek", "˙": "abovedot"},
-    **{".": "belowdot", ",": "belowcomma", "/": "stroke", "µ": "greek", "¤": "currency"},
+    **{".": "belowdot", ",": "belowcomma", "/": "stroke", "µ": "greek", "¤": "currency", "˝": "doubleacute"},
 }
 _SPECIAL_NAMES = {"SPACE": " ", "NBSP": "\u00a0", "NNBSP": "\u202f", "NBH": "\u2011"}
 
@@ -70,24 +70,40 @@ def _compose_rules():
     return rules | {f"{sign} ": sign for sign in _X11_NAMES}
 
 
+def _read_levels(keycode, names):
+    """Converts the four signs of a key, as written in the text files, to {place: HostCharacter}."""
+    return {
+        (keycode, bool(level & 1), bool(level & 2)): HostCharacter(_SPECIAL_NAMES.get(name, name[0]), len(name) == 2)
+        for level, name in enumerate(names)
+        if name != "none"
+    }
+
+
+def _read_rows(file_name):
+    """Yields the rows of a text file that describes a layout of Windows 11."""
+    for line in (Path(__file__).parent / file_name).read_text().splitlines():
+        if not line.startswith(";"):
+            yield line.split(" ")
+
+
 @cache
 def windows_11_bepo():
     """The bépo that comes with Windows 11, as its file defines it."""
-    text = (Path(__file__).parent / "windows_11_bepo.txt").read_text()
-    # The rows are in no special order of keycodes: standard bépo tells where each letter is.
+    # The rows do not name the keys: standard bépo tells where each letter is.
     keycodes = {levels[0]: keycode for keycode, levels in standard_bepo().items()}
-    keycodes |= {"’": keycodes["'"], "^": keycodes["dead_circumflex"]}
+    keycodes |= {"’": keycodes["'"], "^@": keycodes["dead_circumflex"], "SPACE": keycodes[" "]}
     keys = {}
-    for line in text.splitlines():
-        if line.startswith(";"):
-            continue
-        levels = line.split(" ")
-        keycode = keycodes[_SPECIAL_NAMES.get(levels[0], levels[0].rstrip("@") if len(levels[0]) > 1 else levels[0])]
-        for level, name in enumerate(levels):
-            if name != "none":
-                is_dead = len(name) == 2
-                character = _SPECIAL_NAMES.get(name, name[0])
-                keys[keycode, bool(level & 1), bool(level & 2)] = HostCharacter(character, is_dead)
+    for names in _read_rows("windows_11_bepo.txt"):
+        keys |= _read_levels(keycodes[names[0]], names)
+    return InstalledLayout(_with_iso_name(keys), _compose_rules(), {})
+
+
+@cache
+def windows_11_azerty():
+    """The new AZERTY that comes with Windows 11, as its file defines it."""
+    keys = {}
+    for key, *names in _read_rows("windows_11_azerty.txt"):
+        keys |= _read_levels(keycode_values()[f"KC_{key}"], names)
     return InstalledLayout(_with_iso_name(keys), _compose_rules(), {})
 
 

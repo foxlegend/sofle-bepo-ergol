@@ -11,6 +11,7 @@
 //   P                  print the saved settings, as a line "P number"
 //   B number           start the keyboard with these saved settings. Must come first
 //   N 1|0              set the computer's Num Lock
+//   C 1|0              set the computer's Caps Lock
 //   # text             copied to the output, to separate the tests
 //
 // Output, one line per USB report:
@@ -26,8 +27,12 @@
 /** QMK's simulated clock. */
 void advance_time(uint32_t ms);
 
-/** The computer's keyboard lights. Only Num Lock matters here. */
-static uint8_t computer_leds = 0;
+/** Time the computer takes to update its lights, as a real one does. */
+#define LIGHT_DELAY 40 // ms
+
+/** The computer's keyboard lights: what they will be, and what the keyboard still sees. */
+static led_t    computer_leds, visible_leds;
+static uint32_t last_change = 0;
 
 /** Tells whether a report contains a key. */
 static bool report_has(const uint8_t keys[KEYBOARD_REPORT_KEYS], uint8_t keycode) {
@@ -37,17 +42,28 @@ static bool report_has(const uint8_t keys[KEYBOARD_REPORT_KEYS], uint8_t keycode
     return false;
 }
 
-/** Plays the computer's part: Num Lock toggles its light. */
-static void follow_num_lock(const report_keyboard_t *report) {
+/** Lets the keyboard see the lights once the delay is over. */
+static void update_lights(void) {
+    if (timer_elapsed32(last_change) >= LIGHT_DELAY) visible_leds = computer_leds;
+}
+
+/** Plays the computer's part: Num Lock and Caps Lock toggle their lights. */
+static void follow_locks(const report_keyboard_t *report) {
     static uint8_t previous_keys[KEYBOARD_REPORT_KEYS];
-    const bool     num_lock_pressed = report_has(report->keys, KC_NUM_LOCK) && !report_has(previous_keys, KC_NUM_LOCK);
-    if (num_lock_pressed) computer_leds ^= 1;
+    const bool     num_lock_pressed  = report_has(report->keys, KC_NUM_LOCK) && !report_has(previous_keys, KC_NUM_LOCK);
+    const bool     caps_lock_pressed = report_has(report->keys, KC_CAPS_LOCK) && !report_has(previous_keys, KC_CAPS_LOCK);
     memcpy(previous_keys, report->keys, sizeof(previous_keys));
+    if (!num_lock_pressed && !caps_lock_pressed) return;
+
+    update_lights();
+    computer_leds.num_lock ^= num_lock_pressed;
+    computer_leds.caps_lock ^= caps_lock_pressed;
+    last_change = timer_read32();
 }
 
 /** Receives a USB report and prints it. */
 static void print_report(report_keyboard_t *report) {
-    follow_num_lock(report);
+    follow_locks(report);
     printf("R %d", report->mods);
     for (uint8_t i = 0; i < KEYBOARD_REPORT_KEYS; i++) {
         if (report->keys[i]) printf(" %d", report->keys[i]);
@@ -57,7 +73,8 @@ static void print_report(report_keyboard_t *report) {
 
 /** Gives QMK the state of the computer's lights. */
 static uint8_t read_leds(void) {
-    return computer_leds;
+    update_lights();
+    return visible_leds.raw;
 }
 
 static void ignore_nkro(report_nkro_t *report) {}
@@ -121,7 +138,9 @@ static void run_command(const char *line) {
     } else if (sscanf(line, "W %d", &value) == 1) {
         set_unicode_input(value);
     } else if (sscanf(line, "N %d", &value) == 1) {
-        computer_leds = value;
+        computer_leds.num_lock = visible_leds.num_lock = value;
+    } else if (sscanf(line, "C %d", &value) == 1) {
+        computer_leds.caps_lock = visible_leds.caps_lock = value;
     } else if (sscanf(line, "B %u", &saved_settings) == 1) {
         boot_with(saved_settings);
     } else if (line[0] == 'P') {

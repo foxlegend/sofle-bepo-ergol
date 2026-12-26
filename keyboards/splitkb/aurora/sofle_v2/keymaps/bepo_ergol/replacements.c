@@ -3,7 +3,7 @@
 
 #include QMK_KEYBOARD_H
 
-#define LONGEST_REPLACEMENT 3 // characters
+#define LONGEST_REPLACEMENT 4 // characters
 
 /** A character, and how to write it with plain ones. */
 typedef struct {
@@ -43,10 +43,34 @@ static const replacement_t replacements[] = {
     {u'½', {u'1', u'/', u'2'}},
     {u'¾', {u'3', u'/', u'4'}},
 
+    {u'«', {u'<', u'<'}},
+    {u'»', {u'>', u'>'}},
+    {u'“', {u'"'}},
+    {u'”', {u'"'}},
+    {u'‘', {u'\''}},
+    {u'’', {u'\''}},
+    {u'©', {u'(', u'c', u')'}},
+    {u'®', {u'(', u'r', u')'}},
+    {u'™', {u'(', u't', u'm', u')'}},
+    {u'‰', {u'0', u'/', u'0', u'0'}},
+    {u'±', {u'+', u'/', u'-'}},
+    {u'÷', {u'/'}},
+    {u'·', {u'.'}},
+    {u'¦', {u'|'}},
+    {u'¬', {u'!'}},
+    {u'ª', {u'a'}},
+    {u'º', {u'o'}},
+
     // Letters made of two others
+    {u'œ', {u'o', u'e'}},
+    {u'Œ', {u'O', u'E'}},
+    {u'æ', {u'a', u'e'}},
+    {u'Æ', {u'A', u'E'}},
+    {u'ß', {u's', u's'}},
     {u'ĳ', {u'i', u'j'}},
     {u'Ĳ', {u'I', u'J'}},
     {u'ẞ', {u'S', u'S'}},
+    {u'ſ', {u's'}}, // the old shape of s
 
     // Subscripts
     {u'₀', {u'0'}},

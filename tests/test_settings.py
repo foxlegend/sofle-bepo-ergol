@@ -6,7 +6,7 @@ import itertools
 from tools.common.keymap_file import find_key
 from tools.common.simulator import KEYBOARD, run, tap, wait
 
-from .support.computer import System, UnicodeInput
+from .support.computer import Host, System, UnicodeInput
 from .support.session import play
 from .support.typing_test_case import EVERY_SETTING, TypingTestCase, expected_text
 from .support.typist import ALTGR, CTRL, NAVIGATION, Layout, Typist
@@ -25,10 +25,18 @@ def choose(*names):
     return user.hold(NAVIGATION, user.press(ALTGR) + wait(60) + taps + user.release(ALTGR)) + wait(300)
 
 
+def host_taps(host):
+    """Lists the keys to tap for the layout of a computer. The AZERTY key goes through those of the system."""
+    if not host.layout.is_azerty:
+        return [HOST_KEYS[host.layout]]
+    azertys = [other.layout for other in Host if other.system == host.system and other.layout.is_azerty]
+    return ["SET_HOST_FR"] * (1 + azertys.index(host.layout))
+
+
 def choose_computer(host, unicode_input, layout):
     """Script: sets the keyboard for a computer, with its keys only."""
     taps_on_unicode = host.unicode_inputs().index(unicode_input)
-    names = [SYSTEM_KEYS[host.system], HOST_KEYS[host.layout], *["SET_UNICODE"] * taps_on_unicode, LAYOUT_KEYS[layout]]
+    names = [SYSTEM_KEYS[host.system], *host_taps(host), *["SET_UNICODE"] * taps_on_unicode, LAYOUT_KEYS[layout]]
     return choose(*names)
 
 
@@ -64,13 +72,20 @@ class SettingsTest(TypingTestCase):
         self.assertEqual(before, us_in_ergol)
         self.assertEqual(after, us_in_ergol | 1 << 5, "only the scene should have changed")
 
+    def test_azerty_goes_away_with_its_system(self):
+        """A Mac has a single AZERTY: another one chosen before gives way to it."""
+        user = Typist(Layout.BEPO)
+        setup = choose("SET_SYSTEM_LINUX", *["SET_HOST_FR"] * 3, "SET_SYSTEM_MACOS")
+        result = play(Host.MACOS_AZERTY, Layout.BEPO, {"@": user.type("@")}, setup=setup)
+        self.assertEqual(result["@"].text, "@")
+
     def test_unicode_input_goes_away_with_its_system(self):
         """WinCompose only exists on Windows: a Mac must not receive its sequences."""
         user = Typist(Layout.BEPO)
         for host, unicode_input in EVERY_SETTING:
             if host.system == System.WINDOWS or unicode_input != UnicodeInput.OFF:
                 continue
-            setup = choose("SET_SYSTEM_WINDOWS", "SET_UNICODE", SYSTEM_KEYS[host.system], HOST_KEYS[host.layout])
+            setup = choose("SET_SYSTEM_WINDOWS", "SET_UNICODE", SYSTEM_KEYS[host.system], *host_taps(host))
             result = play(host, Layout.BEPO, {"≤": user.type("≤")}, setup=setup)
             with self.subTest(host=host.name):
                 self.assertEqual(result["≤"].text, expected_text("≤", host))

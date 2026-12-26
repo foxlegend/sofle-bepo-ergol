@@ -27,6 +27,14 @@ class HostLayout(IntEnum):
     AZERTY = 1
     BEPO = 2
     ERGOL = 3
+    AZERTY_STANDARD = 4
+    AZERTY_BASIC = 5
+    AZERTY_PLAIN = 6
+
+    @property
+    def is_azerty(self):
+        """Tells whether the digits need Shift, and A and Q trade places."""
+        return self == HostLayout.AZERTY or self >= HostLayout.AZERTY_STANDARD
 
 
 class UnicodeInput(IntEnum):
@@ -42,10 +50,14 @@ class Host(Enum):
 
     WINDOWS_US = (System.WINDOWS, HostLayout.US)
     WINDOWS_AZERTY = (System.WINDOWS, HostLayout.AZERTY)
+    WINDOWS_AZERTY_STANDARD = (System.WINDOWS, HostLayout.AZERTY_STANDARD)
     WINDOWS_BEPO = (System.WINDOWS, HostLayout.BEPO)
     WINDOWS_ERGOL = (System.WINDOWS, HostLayout.ERGOL)
     LINUX_US = (System.LINUX, HostLayout.US)
     LINUX_AZERTY = (System.LINUX, HostLayout.AZERTY)
+    LINUX_AZERTY_STANDARD = (System.LINUX, HostLayout.AZERTY_STANDARD)
+    LINUX_AZERTY_BASIC = (System.LINUX, HostLayout.AZERTY_BASIC)
+    LINUX_AZERTY_PLAIN = (System.LINUX, HostLayout.AZERTY_PLAIN)
     LINUX_BEPO = (System.LINUX, HostLayout.BEPO)
     LINUX_ERGOL = (System.LINUX, HostLayout.ERGOL)
     MACOS_US = (System.MACOS, HostLayout.US)
@@ -98,6 +110,7 @@ class Computer:
     modifiers: int = 0  # held at the moment
     keys: frozenset = frozenset()  # held at the moment
     pending_accent: str | None = None
+    caps_lock: bool = False
 
     def read_report(self, modifiers, keys):
         """Takes a USB report into account."""
@@ -119,6 +132,12 @@ class Computer:
 
     def _release(self, keycode):
         """A key went up."""
+
+    def apply_caps_lock(self, typed):
+        """Returns what a key gives with Caps Lock, which changes the case of the letters."""
+        if not self.caps_lock or typed.is_dead or not typed.character.isalpha():
+            return typed
+        return HostCharacter(typed.character.swapcase())
 
     def start_case(self):
         """Forgets the text and shortcuts, not what is held."""

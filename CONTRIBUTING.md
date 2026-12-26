@@ -30,6 +30,7 @@ A key press goes through these modules, from top to bottom:
 | `typing_method.c`, `replacements.c` | chooses how to produce a character on the computer |
 | `character_sender.c` | presses the keys that produce it |
 | `host_layouts.c` | the layouts of the computer, for each system |
+| `host_locks.c` | Caps Lock and Num Lock of the computer |
 | `editing_keys.c` | the shortcuts that a Mac does its own way |
 | `auto_repeat.c` | repeats what the computer can't repeat |
 | `setting_keys.c`, `user_settings.c` | the Settings layer, and the saved choices |
@@ -58,7 +59,7 @@ On Ubuntu or Debian:
 
 The real firmware is compiled for the PC with the real sources of QMK. A simulated computer reads its USB
 reports and writes the text. Linux is simulated with `libxkbcommon`, the library that real desktops use; Windows and
-macOS from published lists of their characters, among them the bépo file of Windows 11 (`tests/support/windows_11_bepo.txt`)
+macOS from published lists of their characters, among them the files of Windows 11 (`tests/support/windows_11_*.txt`)
 and the driver that the authors of Ergo-L generate. The expected characters come from X.Org's own description of bépo and Ergo-L, not
 from our tables. The simulators are built with sanitizers: any illegal memory access fails the tests.
 

@@ -74,7 +74,7 @@ Hold Backspace, then AltGr. Every choice is saved. The keys below are named afte
 | `(` | `SET_SYSTEM_LINUX` | the computer runs Linux |
 | `)` | `SET_SYSTEM_MACOS` | the computer is a Mac |
 | B | `SET_HOST_US` | the computer uses a US layout (at first start) |
-| É | `SET_HOST_FR` | the computer uses AZERTY |
+| É | `SET_HOST_FR` | the computer uses AZERTY; again for its other AZERTYs |
 | P | `SET_HOST_BEPO` | the computer has bépo |
 | W | `SET_HOST_ERGOL` | the computer has Ergo-L |
 | O | `SET_UNICODE` | Unicode input: off, codes of the system (`H`) and, on Windows, WinCompose (`W`) |
@@ -93,7 +93,18 @@ Tell the keyboard which system it is plugged into, then which layout is set ther
 | macOS | ABC, or U.S. | French |
 | Linux | English (US, intl., with dead keys) | French (alt.) |
 
-They all come with the system. Another variant, such as plain “French” on Linux, puts some signs elsewhere.
+They all come with the system. There are other AZERTYs: tap É again to go through those of the system. The screens show
+which one is chosen.
+
+| Screen | É key | Windows | Linux |
+|---|---|---|---|
+| `FR` | `F` | French (Legacy, AZERTY) | French (alt.) |
+| `FN` | `N` | French (Standard, AZERTY), the new standard, in Windows 11 | French (AZERTY, AFNOR) |
+| `FB` | `B` | – | French |
+| `FP` | `P` | – | French (AZERTY) |
+
+On Linux, prefer “French (alt.)” if you may choose: the last two lack œ, and `FP` lacks « » as well. Their missing capitals
+(É, È, Ç, À, Ù) are typed with Caps Lock, so they need a Caps Lock key that was not given another role.
 
 **On a Mac**
 
@@ -154,7 +165,7 @@ When you hold a layer key, the screens show what each key of that half does. The
 layers, and only if you hesitate for AltGr (0.2 s), Shift and accents (0.35 s). From top to bottom: the five
 columns of letters, the thumb keys, and after ↕ the outer column. Pressed keys are inverted.
 
-The bottom line always shows the computer's layout (US, FR, BP, EL), yours (`b` or `e`), and the modifiers in
+The bottom line always shows the computer's layout (US, FR, BP, EL...), yours (`b` or `e`), and the modifiers in
 use. The titles of the sheets are in French, like the layouts: MAJ is Shift, RÉG is Settings.
 
 ## Ergo-L
@@ -193,10 +204,10 @@ receive are replaced. On Windows:
 |---|---|---|---|---|
 | ≤ ≥ ≠ | `<=` `>=` `!=` | | ₀ to ₉ | the digit |
 | − ′ ″ | `-` `'` `"` | | ⁰, ⁴ to ⁹ | `^0`, `^4` to `^9` |
-| ĳ Ĳ ẞ | `ij` `IJ` `SS` | | narrow no-break space | no-break space |
+| ĳ Ĳ ẞ ſ | `ij` `IJ` `SS` `s` | | narrow no-break space | no-break space |
 
 macOS and Linux have ≤ ≥ ≠ or some superscripts on their keys: then the real sign is sent. Conversely, Linux in US
-International lacks … – — and the no-break space: it gets `...` `-` `--` and an ordinary space.
+International lacks … – — and the no-break space: it gets `...` `-` `--` and an ordinary space. Wherever © ™ or œ are missing, you get `(c)` `(tm)` `oe`.
 
 Letters with the accents of other languages (ā, ő), Greek and rare currencies send nothing when the computer lacks them: losing an accent can
 change a word without anybody noticing.

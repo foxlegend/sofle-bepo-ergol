@@ -9,6 +9,7 @@
 #define SHIFT HOST_KEY_SHIFT
 #define ALTGR HOST_KEY_ALTGR
 #define DEAD HOST_KEY_DEAD
+#define CAPS HOST_KEY_CAPS_LOCK
 
 /** One line of a host table: a character or a dead key, and the key press that gives it. */
 typedef struct {
@@ -150,6 +151,76 @@ static const host_entry_t linux_azerty[] = {
     {u'ŀ', ALTGR | KC_L}, {u'Ŀ', ALTGR | SHIFT | KC_L},
 };
 
+/** The French standard AZERTY of 2019, on Windows and Linux. */
+static const host_entry_t standard_azerty[] = {
+    {u'1', SHIFT | KC_1}, {u'2', SHIFT | KC_2}, {u'3', SHIFT | KC_3}, {u'4', SHIFT | KC_4}, {u'5', SHIFT | KC_5},
+    {u'6', SHIFT | KC_6}, {u'7', SHIFT | KC_7}, {u'8', SHIFT | KC_8}, {u'9', SHIFT | KC_9}, {u'0', SHIFT | KC_0},
+    {u'à', KC_1}, {u'é', KC_2}, {u'è', KC_3}, {u'ê', KC_4}, {u'(', KC_5}, {u')', KC_6}, {u'‘', KC_7}, {u'’', KC_8},
+    {u'«', KC_9}, {u'»', KC_0}, {u'À', ALTGR | SHIFT | KC_1}, {u'É', ALTGR | SHIFT | KC_2},
+    {u'È', ALTGR | SHIFT | KC_3}, {u'Ê', ALTGR | SHIFT | KC_4}, {u'@', KC_GRV}, {u'#', SHIFT | KC_GRV},
+    {u'\'', KC_MINS}, {u'"', SHIFT | KC_MINS}, {u'°', ALTGR | KC_MINS}, {u'§', ALTGR | KC_1}, {u'&', ALTGR | KC_4},
+    {u'[', ALTGR | KC_5}, {u']', ALTGR | KC_6}, {u'_', ALTGR | KC_8}, {u'—', ALTGR | SHIFT | KC_8},
+    {u'“', ALTGR | KC_9}, {u'‹', ALTGR | SHIFT | KC_9}, {u'”', ALTGR | KC_0}, {u'›', ALTGR | SHIFT | KC_0},
+    {u'-', KC_LBRC}, {u'–', SHIFT | KC_LBRC}, {u'−', ALTGR | KC_LBRC}, {NO_BREAK_HYPHEN, ALTGR | SHIFT | KC_LBRC},
+    {u'+', KC_RBRC}, {u'±', SHIFT | KC_RBRC}, {u'†', ALTGR | KC_RBRC}, {u'‡', ALTGR | SHIFT | KC_RBRC}, {u'/', KC_QUOT},
+    {u'\\', SHIFT | KC_QUOT}, {u'÷', ALTGR | KC_QUOT}, {u'*', KC_NUHS}, {u'½', SHIFT | KC_NUHS},
+    {u'×', ALTGR | KC_NUHS}, {u'¼', ALTGR | SHIFT | KC_NUHS}, {u'<', KC_NUBS}, {u'>', SHIFT | KC_NUBS}, {u'.', KC_M},
+    {u'?', SHIFT | KC_M}, {u'¿', ALTGR | KC_M}, {u',', KC_COMM}, {u'!', SHIFT | KC_COMM}, {u'¡', ALTGR | KC_COMM},
+    {u':', KC_DOT}, {u'…', SHIFT | KC_DOT}, {u'·', ALTGR | KC_DOT}, {u';', KC_SLSH}, {u'=', SHIFT | KC_SLSH},
+    {u'≠', ALTGR | SHIFT | KC_SLSH}, {u'æ', ALTGR | KC_Q}, {u'Æ', ALTGR | SHIFT | KC_Q}, {u'ù', ALTGR | KC_U},
+    {u'Ù', ALTGR | SHIFT | KC_U}, {u'œ', ALTGR | KC_O}, {u'Œ', ALTGR | SHIFT | KC_O}, {u'ç', ALTGR | KC_C},
+    {u'Ç', ALTGR | SHIFT | KC_C}, {u'£', ALTGR | KC_W}, {u'€', ALTGR | KC_E}, {u'®', ALTGR | KC_R},
+    {u'{', ALTGR | KC_T}, {u'™', ALTGR | SHIFT | KC_T}, {u'}', ALTGR | KC_Y}, {u'%', ALTGR | KC_P},
+    {u'‰', ALTGR | SHIFT | KC_P}, {u'ß', ALTGR | KC_S}, {u'ẞ', ALTGR | SHIFT | KC_S}, {u'$', ALTGR | KC_D},
+    {u'|', ALTGR | KC_L}, {u'©', ALTGR | KC_X}, {NO_BREAK_SPACE, ALTGR | KC_SPC},
+    {NARROW_NO_BREAK_SPACE, ALTGR | SHIFT | KC_SPC}, {u'^', DEAD | KC_EQL}, {u'~', DEAD | ALTGR | KC_N},
+    {u'`', DEAD | ALTGR | KC_3}, {DEAD_CIRCUMFLEX, KC_EQL}, {DEAD_DIAERESIS, SHIFT | KC_EQL},
+    {DEAD_CARON, ALTGR | KC_EQL}, {DEAD_ACUTE, ALTGR | KC_2}, {DEAD_GRAVE, ALTGR | KC_3}, {DEAD_MACRON, ALTGR | KC_7},
+    {DEAD_DOUBLE_ACUTE, ALTGR | SHIFT | KC_5}, {DEAD_RING, ALTGR | SHIFT | KC_MINS}, {DEAD_BREVE, ALTGR | KC_GRV},
+    {DEAD_CURRENCY, ALTGR | KC_F}, {DEAD_GREEK, ALTGR | KC_G}, {DEAD_STROKE, ALTGR | KC_K},
+    {DEAD_DOT_ABOVE, ALTGR | KC_I}, {DEAD_DOT_BELOW, ALTGR | SHIFT | KC_I}, {DEAD_CEDILLA, ALTGR | KC_V},
+    {DEAD_OGONEK, ALTGR | SHIFT | KC_V}, {DEAD_TILDE, ALTGR | KC_N}, {DEAD_COMMA_BELOW, ALTGR | SHIFT | KC_COMM},
+    {u' ', KC_SPC},
+};
+
+/** What only Linux has in the standard AZERTY. */
+static const host_entry_t linux_standard_azerty[] = {
+    {u'≤', ALTGR | KC_NUBS}, {u'≥', ALTGR | SHIFT | KC_NUBS},
+};
+
+/** What the two simplest AZERTYs of Linux share. They have no key for these capitals. */
+static const host_entry_t linux_simple_azerty[] = {
+    {u'¦', ALTGR | SHIFT | KC_NUBS},
+    {u'É', CAPS | KC_2}, {u'È', CAPS | KC_7}, {u'Ç', CAPS | KC_9}, {u'À', CAPS | KC_0}, {u'Ù', CAPS | KC_QUOT},
+};
+
+/** What Linux adds in its layout "French". */
+static const host_entry_t linux_basic_azerty[] = {
+    {u'ł', ALTGR | KC_L}, {u'Ł', ALTGR | SHIFT | KC_L}, {u'ħ', ALTGR | KC_H}, {u'Ħ', ALTGR | SHIFT | KC_H}, {u'ŧ', ALTGR | KC_T},
+    {u'Ŧ', ALTGR | SHIFT | KC_T}, {u'đ', ALTGR | KC_F}, {u'¥', ALTGR | SHIFT | KC_Y}, {u'Ω', ALTGR | SHIFT | KC_A},
+    {u'~', ALTGR | KC_2}, {u'`', ALTGR | KC_7}, {u'^', ALTGR | KC_9}, {u'£', SHIFT | KC_RBRC}, {u'¤', ALTGR | KC_RBRC},
+    {u'²', KC_GRV}, {u'æ', ALTGR | KC_Q}, {u'Æ', ALTGR | SHIFT | KC_Q}, {u'ø', ALTGR | KC_O},
+    {u'Ø', ALTGR | SHIFT | KC_O}, {u'þ', ALTGR | KC_P}, {u'Þ', ALTGR | SHIFT | KC_P}, {u'ð', ALTGR | KC_D},
+    {u'Ð', ALTGR | SHIFT | KC_D}, {u'«', ALTGR | KC_W}, {u'»', ALTGR | KC_X}, {u'“', ALTGR | KC_B},
+    {u'”', ALTGR | KC_N}, {u'‘', ALTGR | SHIFT | KC_B}, {u'’', ALTGR | SHIFT | KC_N}, {u'„', ALTGR | KC_V},
+    {u'‚', ALTGR | SHIFT | KC_V}, {u'ß', ALTGR | KC_S}, {u'ẞ', ALTGR | SHIFT | KC_S}, {u'©', ALTGR | SHIFT | KC_C},
+    {u'¢', ALTGR | KC_C}, {u'®', ALTGR | SHIFT | KC_R}, {u'¶', ALTGR | KC_R}, {u'™', ALTGR | SHIFT | KC_8},
+    {u'¹', ALTGR | KC_1}, {u'¡', ALTGR | SHIFT | KC_1}, {u'¿', ALTGR | SHIFT | KC_MINS}, {u'¬', ALTGR | KC_GRV},
+    {u'±', ALTGR | SHIFT | KC_9}, {u'×', ALTGR | SHIFT | KC_COMM}, {u'÷', ALTGR | SHIFT | KC_DOT},
+    {u'·', ALTGR | KC_DOT}, {u'•', ALTGR | KC_COMM}, {u'ª', ALTGR | SHIFT | KC_F}, {u'º', ALTGR | SHIFT | KC_SCLN},
+    {DEAD_ACUTE, ALTGR | KC_M}, {DEAD_GRAVE, ALTGR | KC_NUHS}, {DEAD_RING, ALTGR | SHIFT | KC_LBRC},
+    {DEAD_MACRON, ALTGR | SHIFT | KC_RBRC}, {DEAD_CARON, ALTGR | SHIFT | KC_QUOT},
+    {DEAD_BREVE, ALTGR | SHIFT | KC_NUHS}, {DEAD_DOUBLE_ACUTE, ALTGR | SHIFT | KC_M},
+    {DEAD_OGONEK, ALTGR | SHIFT | KC_EQL}, {DEAD_DOT_BELOW, ALTGR | KC_SLSH}, {DEAD_DOT_ABOVE, ALTGR | SHIFT | KC_SLSH},
+    {DEAD_HOOK, ALTGR | KC_J}, {DEAD_HORN, ALTGR | SHIFT | KC_J},
+};
+
+/** What Linux adds in its layout "French (AZERTY)". */
+static const host_entry_t linux_plain_azerty[] = {
+    {u'~', ALTGR | KC_2}, {u'`', ALTGR | KC_7}, {u'^', ALTGR | KC_9}, {u'£', SHIFT | KC_RBRC}, {u'¤', ALTGR | KC_RBRC},
+    {u'²', KC_GRV},
+};
+
 /** Apple's own AZERTY, where many signs moved. */
 static const host_entry_t macos_azerty[] = {
     {u'-', KC_EQL}, {u'_', SHIFT | KC_EQL}, {u'=', KC_SLSH}, {u'+', SHIFT | KC_SLSH}, {u'*', SHIFT | KC_RBRC},
@@ -204,16 +275,20 @@ typedef struct {
     { entries, ARRAY_SIZE(entries) }
 
 /** The tables of each computer. The first ones hide what differs in the next ones. bépo and Ergo-L are in layouts.c. */
-static const host_table_t host_tables[SYSTEM_COUNT][HOST_BEPO][TABLES_PER_HOST] = {
+static const host_table_t host_tables[SYSTEM_COUNT][HOST_LAYOUT_COUNT][TABLES_PER_HOST] = {
     [SYSTEM_WINDOWS] =
         {
-            [HOST_US]     = {TABLE(windows_us), TABLE(us_dead_keys), TABLE(us_altgr), TABLE(us_ascii)},
-            [HOST_AZERTY] = {TABLE(windows_azerty), TABLE(pc_azerty), TABLE(azerty)},
+            [HOST_US]              = {TABLE(windows_us), TABLE(us_dead_keys), TABLE(us_altgr), TABLE(us_ascii)},
+            [HOST_AZERTY]          = {TABLE(windows_azerty), TABLE(pc_azerty), TABLE(azerty)},
+            [HOST_AZERTY_STANDARD] = {TABLE(standard_azerty)},
         },
     [SYSTEM_LINUX] =
         {
-            [HOST_US]     = {TABLE(linux_us), TABLE(us_dead_keys), TABLE(us_altgr), TABLE(us_ascii)},
-            [HOST_AZERTY] = {TABLE(linux_azerty), TABLE(pc_azerty), TABLE(azerty)},
+            [HOST_US]              = {TABLE(linux_us), TABLE(us_dead_keys), TABLE(us_altgr), TABLE(us_ascii)},
+            [HOST_AZERTY]          = {TABLE(linux_azerty), TABLE(pc_azerty), TABLE(azerty)},
+            [HOST_AZERTY_STANDARD] = {TABLE(linux_standard_azerty), TABLE(standard_azerty)},
+            [HOST_AZERTY_BASIC]    = {TABLE(linux_basic_azerty), TABLE(linux_simple_azerty), TABLE(pc_azerty), TABLE(azerty)},
+            [HOST_AZERTY_PLAIN]    = {TABLE(linux_plain_azerty), TABLE(linux_simple_azerty), TABLE(pc_azerty), TABLE(azerty)},
         },
     [SYSTEM_MACOS] =
         {
@@ -237,6 +312,25 @@ static uint8_t azerty_letter_key(char letter) {
     }
 }
 
+bool host_layout_is_azerty(host_layout_t layout) {
+    return layout == HOST_AZERTY || layout >= HOST_AZERTY_STANDARD;
+}
+
+bool host_exists(host_t host) {
+    switch (host.layout) {
+        case HOST_AZERTY_STANDARD: return host.system != SYSTEM_MACOS;
+        case HOST_AZERTY_BASIC:
+        case HOST_AZERTY_PLAIN: return host.system == SYSTEM_LINUX;
+        default: return host.layout < HOST_LAYOUT_COUNT;
+    }
+}
+
+host_layout_t host_next_azerty(host_t host) {
+    if (!host_layout_is_azerty(host.layout) || host.layout == HOST_LAYOUT_COUNT - 1) return HOST_AZERTY;
+    const host_t next = {host.system, host.layout == HOST_AZERTY ? HOST_AZERTY_STANDARD : host.layout + 1};
+    return host_exists(next) ? next.layout : HOST_AZERTY;
+}
+
 /** Finds an unaccented letter, or returns NO_HOST_KEY when the character is not one. */
 static host_key_t find_letter(host_layout_t layout, character_t c) {
     const bool lower = c >= u'a' && c <= u'z';
@@ -244,7 +338,7 @@ static host_key_t find_letter(host_layout_t layout, character_t c) {
     if (!lower && !upper) return NO_HOST_KEY;
 
     const char    letter  = lower ? c : c - u'A' + u'a';
-    const uint8_t keycode = layout == HOST_AZERTY ? azerty_letter_key(letter) : KC_A + letter - 'a';
+    const uint8_t keycode = host_layout_is_azerty(layout) ? azerty_letter_key(letter) : KC_A + letter - 'a';
     return keycode | (upper ? SHIFT : 0);
 }
 
@@ -337,7 +431,8 @@ static bool find_usual_accent(host_t host, character_t c, host_sequence_t *seque
 
 bool host_find_accent_sequence(host_t host, character_t c, host_sequence_t *sequence) {
     if (host.system == SYSTEM_LINUX) return find_any_accent(host, c, sequence);
-    if (!has_installed_layout(host)) return find_usual_accent(host, c, sequence);
+    const bool combines_every_accent = has_installed_layout(host) || host.layout == HOST_AZERTY_STANDARD;
+    if (!combines_every_accent) return find_usual_accent(host, c, sequence);
 
     // The Alt codes of Windows are certain, unlike the rarest combinations of a driver.
     if (host.system == SYSTEM_WINDOWS && windows_1252_code(c)) return find_usual_accent(host, c, sequence);

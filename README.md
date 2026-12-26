@@ -63,7 +63,8 @@ computers. **It has not been tried on a real keyboard yet.** Keep your current f
 
 7. Tell the keyboard. Hold Backspace, then AltGr, and tap:
    - the fourth key of the top row for Windows, the fifth for Linux, the sixth for a Mac;
-   - then B for US, or É for AZERTY. If the computer has bépo or Ergo-L, tap P or W instead.
+   - then B for US, or É for AZERTY. Tap É again for the other AZERTYs, such as the new one of Windows 11 (the
+     screen shows `FN`). If the computer has bépo or Ergo-L, tap P or W instead.
 
 To change what you type: hold Backspace, then AltGr, and tap the second key of the top row (bépo) or
 the third one (Ergo-L).

@@ -75,7 +75,8 @@ void translator_set_host(host_t host) {
     reset_typing();
     user_settings_t settings = *user_settings();
     settings.host            = host;
-    if (!unicode_input_is_possible(host, settings.unicode_input)) settings.unicode_input = UNICODE_INPUT_OFF;
+    if (!host_exists(host)) settings.host.layout = HOST_AZERTY; // an AZERTY that the new system does not have
+    if (!unicode_input_is_possible(settings.host, settings.unicode_input)) settings.unicode_input = UNICODE_INPUT_OFF;
     user_settings_save(settings);
     arrange_modifiers();
 }

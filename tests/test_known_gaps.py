@@ -18,7 +18,15 @@ DOCUMENT = ROOT / "KNOWN_GAPS.md"
 TABLE = re.compile(r"(<!-- measured -->\n(?:\|[^\n]*\n){2})(.*?)(<!-- /measured -->)", re.S)
 
 SYSTEM_NAMES = {System.WINDOWS: "Windows", System.LINUX: "Linux", System.MACOS: "macOS"}
-LAYOUT_NAMES = {HostLayout.US: "US", HostLayout.AZERTY: "AZERTY", HostLayout.BEPO: "bépo", HostLayout.ERGOL: "Ergo-L"}
+LAYOUT_NAMES = {
+    HostLayout.US: "US",
+    HostLayout.AZERTY: "AZERTY",
+    HostLayout.BEPO: "bépo",
+    HostLayout.ERGOL: "Ergo-L",
+    HostLayout.AZERTY_STANDARD: "standard AZERTY",
+    HostLayout.AZERTY_BASIC: "“French”",
+    HostLayout.AZERTY_PLAIN: "“French (AZERTY)”",
+}
 INVISIBLE = {"\u00a0": "no-break space", "\u202f": "narrow no-break space", "\u2011": "no-break hyphen"}
 
 

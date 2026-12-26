@@ -9,7 +9,7 @@
  * other one, hence the compact layout: it must stay the same on both sides.
  */
 typedef struct __attribute__((packed)) {
-    uint8_t     host_layout : 2;   // host_layout_t
+    uint8_t     host_layout : 3;   // host_layout_t
     uint8_t     unicode_input : 2; // unicode_input_t
     uint8_t     scene : 2;         // scene_id_t
     uint8_t     layout : 1;        // typing_layout_t

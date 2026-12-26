@@ -8,8 +8,10 @@
 void setting_key_apply(uint16_t keycode) {
     user_settings_t settings = *user_settings();
     switch (keycode) {
-        case SET_HOST_US:
         case SET_HOST_FR:
+            translator_set_host((host_t){settings.host.system, host_next_azerty(settings.host)});
+            return;
+        case SET_HOST_US:
         case SET_HOST_BEPO:
         case SET_HOST_ERGOL:
             translator_set_host((host_t){settings.host.system, HOST_US + keycode - SET_HOST_US});

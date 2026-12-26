@@ -22,11 +22,13 @@ the rest says so.
 | **The sounds of the games** | the tests check that they play, not that they are pleasant |
 | **The web site in Firefox and Safari** | it is only tested in Chrome |
 
+These checks have their own issues: [the keyboard](https://github.com/foxlegend/sofle-bepo-ergol/issues/1), [a Mac and a Linux desktop](https://github.com/foxlegend/sofle-bepo-ergol/issues/2), [Firefox](https://github.com/foxlegend/sofle-bepo-ergol/issues/3).
+
 ## Computers that are not supported
 
-- **Other layouts.** On Windows: US without “International”, the new “French (Standard, AZERTY)”, and the layouts of
-  Belgium, Switzerland, Canada or the United Kingdom. On Linux: “French (AZERTY)” and “French (legacy, alt.)”, where « »,
-  œ and É are elsewhere, and “French (BEPO, AFNOR)”. Any of them gives wrong signs.
+- **Other layouts.** On Windows: US without “International”, and the layouts of Belgium, Switzerland, Canada or the United
+  Kingdom. On Linux: “French (legacy, alt.)” and “French (BEPO, AFNOR)”. On macOS: “French - PC”. Any of them gives
+  wrong signs.
 - **Bépo 1.0 on Windows or macOS**, from an old driver: a few signs of AltGr come out wrong.
 - **Phones, tablets and ChromeOS.** Nothing was written for them.
 - **Nothing is detected.** The keyboard can't see the system or the layout of the computer. After a change on either
@@ -34,8 +36,8 @@ the rest says so.
 
 ## Signs that do not come out
 
-Letters, digits, punctuation, the accents of French and the signs of code come out everywhere. This table lists the rest,
-without Unicode input: the signs written with plain ones, those that send nothing, and how many letters with rarer accents
+Letters, digits, ordinary punctuation, the accents of French and the signs of code come out everywhere. This table lists the
+rest, without Unicode input: the signs written with plain ones, those that send nothing, and how many letters with rarer accents
 send nothing, out of the 489 that the dead keys of bépo add, and the 370 of Ergo-L.
 
 `tests/test_known_gaps.py` checks it: it can't be out of date.
@@ -43,18 +45,22 @@ send nothing, out of the 489 that the dead keys of bépo add, and the 370 of Erg
 <!-- measured -->
 | Computer | Written with plain signs | Sends nothing | Accents lost, bépo and Ergo-L |
 |---|---|---|---|
-| Windows, US | Ĳ ĳ ẞ ⁰ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ − ≠ ≤ ≥, no-break hyphen, narrow no-break space | ſ Ə ə | 410, 326 |
-| Windows, AZERTY | Ĳ ĳ ẞ ⁰ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ − ≠ ≤ ≥, no-break hyphen, narrow no-break space | ſ Ə ə | 410, 326 |
+| Windows, US | Ĳ ĳ ſ ẞ ⁰ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ − ≠ ≤ ≥, no-break hyphen, narrow no-break space | Ə ə | 410, 326 |
+| Windows, AZERTY | Ĳ ĳ ſ ẞ ⁰ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ − ≠ ≤ ≥, no-break hyphen, narrow no-break space | Ə ə | 410, 326 |
+| Windows, standard AZERTY | Ĳ ĳ ſ ≤ ≥ | Ə ə | 48, 2 |
 | Windows, bépo | Ĳ ĳ ẞ ≤ ≥ | Ə ə | 52, 6 |
-| Windows, Ergo-L | Ĳ ĳ − | ſ Ə ə | 87, 3 |
-| Linux, US | Ĳ ĳ ẞ – — ‚ „ • … − ≤ ≥, no-break space, no-break hyphen, narrow no-break space | ª º ſ Ə ə † ‡ ‰ | 87, 86 |
-| Linux, AZERTY | ¼ ½ ¾ Ĳ ĳ ẞ • | ¦ ª ¶ º ſ Ə ə † ‡ ‰ | 250, 166 |
+| Windows, Ergo-L | Ĳ ĳ ſ − | Ə ə | 87, 3 |
+| Linux, US | ª º Ĳ ĳ ſ ẞ – — ‚ „ • … ‰ − ≤ ≥, no-break space, no-break hyphen, narrow no-break space | Ə ə † ‡ | 87, 86 |
+| Linux, AZERTY | ¦ ª º ¼ ½ ¾ Ĳ ĳ ſ ẞ • ‰ | ¶ Ə ə † ‡ | 250, 166 |
+| Linux, standard AZERTY | ¦ ª ¬ º ¾ Ĳ ĳ ſ ‚ „ • | ¶ Ð Þ ð þ Ə ə | 46, 0 |
+| Linux, “French” | ¼ ½ ¾ Ĳ ĳ Œ œ ſ – — … ‰ − ≠ ≤ ≥, no-break space, no-break hyphen, narrow no-break space | Ñ ñ Ə ə † ‡ | 152, 149 |
+| Linux, “French (AZERTY)” | © ª « ¬ ® ± º » ¼ ½ ¾ Æ × ß æ ÷ Ĳ ĳ Œ œ ſ ẞ – — ‘ ’ ‚ “ ” „ • … ‰ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ ™ − ≠ ≤ ≥, no-break space, no-break hyphen, narrow no-break space | ¡ ¢ ¶ ¿ Ð Ñ Þ ð ñ þ Ə ə † ‡ | 418, 331 |
 | Linux, bépo | ‚ •, no-break hyphen | – | 0, 0 |
-| Linux, Ergo-L | ¼ ½ ¾ Ĳ ĳ − | © ª ® º Ð Þ ð þ ſ Ə ə † ‡ ™ | 87, 3 |
-| macOS, US | ² ³ ¹ ¼ ½ ¾ × Ĳ ĳ ẞ ⁰ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ −, no-break hyphen, narrow no-break space | ¦ Ð Þ ð þ ſ Ə ə | 413, 329 |
-| macOS, AZERTY | ² ³ ¹ ¼ ½ ¾ × Ĳ ĳ ẞ ⁰ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ −, no-break hyphen, narrow no-break space | ¦ Ð Þ ð þ ſ Ə ə | 413, 329 |
-| macOS, bépo | Ĳ ĳ ẞ ‚ • ≤ ≥ | ¦ ª ¬ º Ð Þ ß ð þ Ə ə | 52, 6 |
-| macOS, Ergo-L | ¼ ½ ¾ Ĳ ĳ − | © ª ® º Ð Þ ð þ ſ Ə ə † ‡ ™ | 87, 3 |
+| Linux, Ergo-L | © ª ® º ¼ ½ ¾ Ĳ ĳ ſ ™ − | Ð Þ ð þ Ə ə † ‡ | 87, 3 |
+| macOS, US | ¦ ² ³ ¹ ¼ ½ ¾ × Ĳ ĳ ſ ẞ ⁰ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ −, no-break hyphen, narrow no-break space | Ð Þ ð þ Ə ə | 413, 329 |
+| macOS, AZERTY | ¦ ² ³ ¹ ¼ ½ ¾ × Ĳ ĳ ſ ẞ ⁰ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ −, no-break hyphen, narrow no-break space | Ð Þ ð þ Ə ə | 413, 329 |
+| macOS, bépo | ¦ ª ¬ º ß Ĳ ĳ ẞ ‚ • ≤ ≥ | Ð Þ ð þ Ə ə | 52, 6 |
+| macOS, Ergo-L | © ª ® º ¼ ½ ¾ Ĳ ĳ ſ ™ − | Ð Þ ð þ Ə ə † ‡ | 87, 3 |
 <!-- /measured -->
 
 - Unicode input brings all of them back where it exists, see the
@@ -68,8 +74,10 @@ send nothing, out of the 489 that the dead keys of bépo add, and the 370 of Erg
 
 ## Behavior
 
-- **Caps Lock of the computer.** The keyboard has its own. If the computer's is on, set from another keyboard, letters come
-  out in the wrong case, and nothing corrects it.
+- **Caps Lock of the computer.** The keyboard has its own. If the computer's was left on from another keyboard, it is
+  switched off at the first letter you type here. If its key was given another role there, letters come out in the wrong
+  case.
+- **Capitals on the simplest AZERTYs of Linux** need Caps Lock to be a real Caps Lock.
 - **Num Lock** goes on and off again for each Alt code when it was off: its light flickers.
 - **Slower signs.** A letter takes one key press; œ on Windows takes a whole code, about a twentieth of a second. If a slow
   program loses some, raise `SENDER_STEP_DELAY`.

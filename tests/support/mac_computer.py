@@ -82,6 +82,8 @@ class MacComputer(Computer):
         layout = mac_layout(self.host.layout).keys
         if modifiers & (CTRL | GUI):
             self.shortcuts.append((modifiers, layout[keycode, shift, option].character))
+        elif keycode == keycode_values()["KC_CAPS"]:
+            self.caps_lock = not self.caps_lock
         elif option and self.unicode_input == UnicodeInput.HEX:
             self._add_digit(layout[keycode, False, False].character)
         elif modifiers & ALT:  # left Option, as in Option + F: our keyboard uses the right one for signs
@@ -89,7 +91,8 @@ class MacComputer(Computer):
         elif keycode == keycode_values()["KC_ENTER"]:
             self.text += "\n"
         else:
-            self._type(layout.get((keycode, shift, option), HostCharacter(f"<{keycode}>")))
+            typed = layout.get((keycode, shift, option), HostCharacter(f"<{keycode}>"))
+            self._type(self.apply_caps_lock(typed))
 
     def _add_digit(self, digit):
         """Adds a digit to a code. The fourth one writes the character."""

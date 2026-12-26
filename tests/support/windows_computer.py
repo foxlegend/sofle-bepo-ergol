@@ -10,7 +10,7 @@ from tools.common.keymap_file import keycode_values
 from tools.common.paths import QMK
 
 from .computer import ALT, CTRL, GUI, RIGHT_ALT, SHIFT, Computer, HostCharacter, HostLayout, UnicodeInput
-from .installed_layouts import ergol_driver, windows_11_bepo
+from .installed_layouts import ergol_driver, windows_11_azerty, windows_11_bepo
 
 # Combining characters of the computer's dead keys. US International uses ' and " as accents.
 _COMBINING = {"^": "\u0302", "'": "\u0301", "`": "\u0300", '"': "\u0308", "¨": "\u0308", "~": "\u0303"}
@@ -58,8 +58,12 @@ def _read_qmk_header(file_name):
     return layout
 
 
-# The layouts that have a driver of their own.
-_INSTALLED = {HostLayout.BEPO: windows_11_bepo, HostLayout.ERGOL: ergol_driver}
+# The layouts described by their own driver.
+_INSTALLED = {
+    HostLayout.BEPO: windows_11_bepo,
+    HostLayout.ERGOL: ergol_driver,
+    HostLayout.AZERTY_STANDARD: windows_11_azerty,
+}
 
 
 @cache
@@ -134,6 +138,8 @@ class WindowsComputer(Computer):
             self._alt_code = "+"
         elif modifiers & ALT and self._alt_code.startswith("+"):
             self._alt_code += self.layout[keycode, False, False].character
+        elif keycode == names["KC_CAPS"]:
+            self.caps_lock = not self.caps_lock
         elif keycode == names["KC_NUM_LOCK"]:
             self.num_lock = not self.num_lock
         elif keycode == names["KC_SCROLL_LOCK"] and self.unicode_input == UnicodeInput.WINCOMPOSE:
@@ -145,7 +151,8 @@ class WindowsComputer(Computer):
             self.shortcuts.append((modifiers, found.character))
         else:
             # A key without a character shows as <number>, so that the test fails with a clue.
-            self._type(self.layout.get((keycode, shift, altgr), HostCharacter(f"<{keycode}>")))
+            typed = self.layout.get((keycode, shift, altgr), HostCharacter(f"<{keycode}>"))
+            self._type(self.apply_caps_lock(typed))
 
     def _press_enter(self):
         """Ends a WinCompose sequence, or a line."""

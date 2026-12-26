@@ -74,7 +74,8 @@ sous la main.
 
 7. Le dire au clavier. Tenir Retour arrière, puis AltGr, et taper :
    - la 4e touche du haut pour Windows, la 5e pour Linux, la 6e pour un Mac ;
-   - puis B pour US, ou É pour AZERTY. Si bépo ou Ergo-L est installé sur l'ordinateur, taper P ou W à la place.
+   - puis B pour US, ou É pour AZERTY. É tapé plusieurs fois passe aux autres AZERTY, comme le nouveau de Windows 11
+     (l'écran affiche `FN`). Si bépo ou Ergo-L est installé sur l'ordinateur, taper P ou W à la place.
 
 Pour changer de disposition : tenir Retour arrière, puis AltGr, et taper la 2e touche du haut (bépo) ou
 la 3e (Ergo-L).

@@ -113,10 +113,13 @@ static void draw_modifiers(bool blink, const keyboard_status_t *status) {
 /** Draws the line at the bottom: the computer's layout, ours, and the modifiers in use. */
 static void draw_status_line(bool blink, const keyboard_status_t *status) {
     static const character_t host_names[HOST_LAYOUT_COUNT][2] = {
-        [HOST_US]     = {u'U', u'S'},
-        [HOST_AZERTY] = {u'F', u'R'},
-        [HOST_BEPO]   = {u'B', u'P'},
-        [HOST_ERGOL]  = {u'E', u'L'},
+        [HOST_US]              = {u'U', u'S'},
+        [HOST_AZERTY]          = {u'F', u'R'},
+        [HOST_BEPO]            = {u'B', u'P'},
+        [HOST_ERGOL]           = {u'E', u'L'},
+        [HOST_AZERTY_STANDARD] = {u'F', u'N'},
+        [HOST_AZERTY_BASIC]    = {u'F', u'B'},
+        [HOST_AZERTY_PLAIN]    = {u'F', u'P'},
     };
     canvas_fill(0, STATUS_LINE_Y, SCREEN_WIDTH, 1, true);
     canvas_glyph(1, STATUS_TEXT_Y, host_names[status->host_layout][0], false);

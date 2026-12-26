@@ -18,9 +18,12 @@ EVERY_SETTING = [(host, unicode_input) for host in Host for unicode_input in hos
 # Sent instead of a character that the computer can't receive.
 REPLACEMENTS = {
     **{"\u202f": "\u00a0", "\u00a0": " ", "\u2011": "-"},  # no-break spaces and hyphen
-    **{"≤": "<=", "≥": ">=", "≠": "!=", "−": "-", "–": "-", "—": "--", "…": "...", "•": "*", "×": "x"},
-    **{"′": "'", "″": '"', "´": "'", "¨": '"', "‚": ",", "„": '"', "‹": "<", "›": ">"},
-    **{"¼": "1/4", "½": "1/2", "¾": "3/4", "ĳ": "ij", "Ĳ": "IJ", "ẞ": "SS"},
+    **{"≤": "<=", "≥": ">=", "≠": "!=", "¬": "!", "±": "+/-", "−": "-", "×": "x", "÷": "/", "‰": "0/00"},
+    **{"–": "-", "—": "--", "…": "...", "•": "*", "·": ".", "¦": "|", "©": "(c)", "®": "(r)", "™": "(tm)"},
+    **{"′": "'", "″": '"', "´": "'", "¨": '"', "‚": ",", "„": '"', "‘": "'", "’": "'", "“": '"', "”": '"'},
+    **{"«": "<<", "»": ">>", "‹": "<", "›": ">", "¼": "1/4", "½": "1/2", "¾": "3/4"},
+    **{"œ": "oe", "Œ": "OE", "æ": "ae", "Æ": "AE", "ß": "ss", "ẞ": "SS", "ĳ": "ij", "Ĳ": "IJ"},
+    **{"ſ": "s", "ª": "a", "º": "o"},
     **dict(zip("₀₁₂₃₄₅₆₇₈₉", "0123456789", strict=True)),
     **{small: f"^{plain}" for small, plain in zip("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾", "0123456789+-=()", strict=True)},
 }
@@ -57,14 +60,14 @@ class TypingTestCase(unittest.TestCase):
 
     maxDiff = None
 
-    def assert_typed(self, host, layout, cases, *, program=KEYBOARD, unicode_input=UnicodeInput.OFF, num_lock=True):
+    def assert_typed(self, host, layout, cases, *, program=KEYBOARD, unicode_input=UnicodeInput.OFF, **locks):
         """Plays {name: (script, expected)}, where `expected` is a text or a list of shortcuts.
 
         A shortcut is (modifiers, character) as on a PC: on a Mac, Ctrl and Command trade places. After
         each case, nothing may stay pressed and no accent may be pending on the computer.
         """
         scripts = {name: script for name, (script, _) in cases.items()}
-        results = play(host, layout, scripts, program=program, unicode_input=unicode_input, num_lock=num_lock)
+        results = play(host, layout, scripts, program=program, unicode_input=unicode_input, **locks)
         for name, (_, expected) in cases.items():
             computer = results[name]
             with self.subTest(case=name, host=host.name, layout=layout.name, unicode_input=unicode_input.name):

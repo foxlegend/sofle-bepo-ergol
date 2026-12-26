@@ -5,7 +5,7 @@ from tools.common.simulator import press, release, wait
 
 from .support.computer import Host
 from .support.session import play
-from .support.typing_test_case import TypingTestCase
+from .support.typing_test_case import TypingTestCase, expected_text
 from .support.typist import ALTGR, SHIFT, Layout, Typist
 
 SHORT, LONG = 300, 1500  # ms
@@ -63,4 +63,4 @@ class AutoRepeatTest(TypingTestCase):
         script += user.press("e") + wait(LONG) + user.release("e") + user.release("o") + wait(900)
         for host in Host:
             text = play(host, Layout.BEPO, {"œ then e": script})["œ then e"].text
-            self.assertRegex(text, "^œ{2,8}e$")
+            self.assertRegex(text, f"^({expected_text('œ', host)}){{2,8}}e$")

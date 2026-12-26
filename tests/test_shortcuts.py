@@ -59,10 +59,12 @@ class ShortcutsTest(TypingTestCase):
     def test_top_row(self):
         """The number row means digits, except for the signs that have shortcuts: zoom, comment."""
         bepo, ergol = Typist(Layout.BEPO), Typist(Layout.ERGOL)
-        digit_1 = dict(zip(HostLayout, '1&"1', strict=True))  # what the key bears on the computer
-        digit_2 = dict(zip(HostLayout, "2é«2", strict=True))
+        digit_1 = dict(zip(HostLayout, '1&"1à&&', strict=True))  # what the key bears on the computer
+        digit_2 = dict(zip(HostLayout, "2é«2ééé", strict=True))
         for host in Host:
-            slash = (CTRL_BIT | SHIFT_BIT if host.layout == HostLayout.AZERTY else CTRL_BIT, "/")
+            needs_shift = host.layout.is_azerty and host.layout != HostLayout.AZERTY_STANDARD
+            slash = (CTRL_BIT | SHIFT_BIT if needs_shift else CTRL_BIT, "/")
+            equals = (CTRL_BIT | SHIFT_BIT if host.layout == HostLayout.AZERTY_STANDARD else CTRL_BIT, "=")
             in_bepo = {
                 'Ctrl+"': (self.shortcut(bepo, [CTRL], '"'), [(CTRL_BIT, digit_1[host.layout])]),
                 'Ctrl+Shift+"': (self.shortcut(bepo, [CTRL, SHIFT], '"'), [(CTRL_BIT, digit_1[host.layout])]),
@@ -74,7 +76,7 @@ class ShortcutsTest(TypingTestCase):
                 "Ctrl+1": (self.shortcut(ergol, [CTRL], "1"), [(CTRL_BIT, digit_1[host.layout])]),
                 "GUI+2": (self.shortcut(ergol, [GUI], "2"), [(GUI_BIT, digit_2[host.layout])]),
                 "Ctrl+-": (self.shortcut(ergol, [CTRL], "-"), [(CTRL_BIT, "-")]),
-                "Ctrl+=": (self.shortcut(ergol, [CTRL], "="), [(CTRL_BIT, "=")]),
+                "Ctrl+=": (self.shortcut(ergol, [CTRL], "="), [equals]),
                 "Ctrl+/": (self.shortcut(ergol, [CTRL], "/"), [slash]),
             }
             self.assert_typed(host, Layout.BEPO, in_bepo)
