@@ -229,6 +229,9 @@ It is chosen with the O key of the Settings layer (P in Ergo-L). The screens sho
 - `SEND_STRING`, `tap_code`, combos and key overrides are not translated.
 - If accents get lost in a slow program, add `#define SENDER_STEP_DELAY 15` to `config.h`.
 
+The full list is in [KNOWN_GAPS.md](../../../../../../KNOWN_GAPS.md): what was never tried for real, the computers that are
+not supported, and the signs that each one misses.
+
 ## Changing the keymap
 
 - **Keys**: `keymap.c`. A keycode names a place; the characters come from `layouts.c`.

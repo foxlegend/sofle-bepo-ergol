@@ -98,6 +98,7 @@ For another controller, change `CONVERT_TO` in the `rules.mk` of the keymap.
 - [Guide of the keymap](keyboards/splitkb/aurora/sofle_v2/keymaps/bepo_ergol/README.md): every key,
   colors, screens, Unicode input, options.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how the code is organized, tests and generators.
+- [KNOWN_GAPS.md](KNOWN_GAPS.md): what does not work, or was never tried for real.
 - [CODE_REVIEW.md](CODE_REVIEW.md): what a review found, and what was changed.
 
 ## Made with an AI

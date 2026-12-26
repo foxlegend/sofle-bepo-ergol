@@ -79,6 +79,11 @@ The site, in Google Chrome:
 | `draw_layers.py`, `draw_lights.py` | `docs/images/` |
 | `draw_sheets.py` | `docs/print/` |
 
+## Known gaps
+
+`KNOWN_GAPS.md` lists what is missing. Its table of signs is measured: `python3 -m tests.test_known_gaps` writes it again,
+and the tests fail when it is out of date.
+
 ## Style
 
 - Every function and data structure says what it does and what it is for. `tests/test_documentation.py` and

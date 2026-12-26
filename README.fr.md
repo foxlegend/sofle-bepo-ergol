@@ -141,6 +141,7 @@ Le reste du dépôt est en anglais :
 - [Guide de la keymap](keyboards/splitkb/aurora/sofle_v2/keymaps/bepo_ergol/README.md) : chaque touche,
   les couleurs, les écrans, la saisie Unicode, les options.
 - [CONTRIBUTING.md](CONTRIBUTING.md) : l'organisation du code, les tests et les générateurs.
+- [KNOWN_GAPS.md](KNOWN_GAPS.md) : ce qui ne marche pas, ou n'a jamais été essayé pour de vrai.
 - [CODE_REVIEW.md](CODE_REVIEW.md) : ce qu'une revue de code a trouvé, et ce qui a été changé.
 
 ## Fait avec une IA
