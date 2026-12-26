@@ -498,7 +498,7 @@ static void send_windows_hex(uint16_t cp) {
 
 // Envoie un caractère. Si la touche peut rester enfoncée (répétition
 // automatique), renvoie son code et ne la relâche pas ; sinon renvoie 0.
-static uint8_t send_char(uint16_t cp, uint8_t keep, uint8_t real) {
+static uint8_t envoyer_car(uint16_t cp, uint8_t keep, uint8_t real) {
     if (!cp) return 0;
     uint8_t  hold = 0;
     uint16_t key  = host_lookup(cfg_host, cp);
@@ -524,7 +524,7 @@ static uint8_t send_char(uint16_t cp, uint8_t keep, uint8_t real) {
     } else if (cp == 0x202F) {
         send_alt_code(0xA0); // à défaut, l'espace insécable normale
     } else if (cp == 0x2011) {
-        return send_char('-', 0, real); // à défaut, le tiret normal
+        return envoyer_car('-', 0, real); // à défaut, le tiret normal
     }
     put_mods(real);
     return hold;
@@ -553,24 +553,24 @@ static void press_dead_then(uint16_t cp, uint8_t real) {
     dead                 = 0;
 
     if (cp == ' ' && cfg_dispo == DISPO_ERGOL) {
-        unregister_code(send_char(pgm_read_word(&dead_espace[d]), 0, real));
+        unregister_code(envoyer_car(pgm_read_word(&dead_espace[d]), 0, real));
         return;
     }
     if (cp == ' ' || cp == D_CIRC + d) { // morte + espace, ou deux fois la même
-        unregister_code(send_char(alone, 0, real));
+        unregister_code(envoyer_car(alone, 0, real));
         return;
     }
     const uint16_t compose_ = IS_DEAD(cp) ? 0 : composer(d, cp);
     if (compose_) {
-        unregister_code(send_char(compose_, 0, real));
+        unregister_code(envoyer_car(compose_, 0, real));
         return;
     }
     // Pas de combinaison : le signe seul, puis le caractère
-    unregister_code(send_char(alone, 0, real));
+    unregister_code(envoyer_car(alone, 0, real));
     if (IS_DEAD(cp)) {
         dead = cp;
     } else {
-        unregister_code(send_char(cp, 0, real));
+        unregister_code(envoyer_car(cp, 0, real));
     }
 }
 
@@ -589,7 +589,7 @@ static void raccourci_chiffre(char digit, uint8_t keep, uint8_t real) {
 // obtenu par une combinaison ( = sous AltGr, é, œ...). On s'en charge.
 
 static uint8_t envoyer_et_tenir(uint16_t cp, uint8_t keep, uint8_t real, uint16_t cle) {
-    const uint8_t tenu = send_char(cp, keep, real);
+    const uint8_t tenu = envoyer_car(cp, keep, real);
     if (!tenu && !keep) {
         rep_cp    = cp;
         rep_cle   = cle;
@@ -600,7 +600,7 @@ static uint8_t envoyer_et_tenir(uint16_t cp, uint8_t keep, uint8_t real, uint16_
 
 void bepo_host_tache(void) {
     if (!rep_cp || !timer_expired32(timer_read32(), rep_heure)) return;
-    unregister_code(send_char(rep_cp, 0, get_mods()));
+    unregister_code(envoyer_car(rep_cp, 0, get_mods()));
     rep_heure = timer_read32() + BEPO_REP_PERIODE;
 }
 
@@ -639,7 +639,7 @@ static bool process_caractere(uint16_t keycode, bool pressed) {
         if (!pressed) return false;
         const uint8_t real = get_mods(), want = lire_mods();
         const char    l    = 'a' + keycode - CT_BASE;
-        unregister_code(send_char(want & MOD_MASK_SHIFT ? l - 0x20 : l, (want & MODS_RACCOURCI) | MOD_BIT(KC_LCTL), real));
+        unregister_code(envoyer_car(want & MOD_MASK_SHIFT ? l - 0x20 : l, (want & MODS_RACCOURCI) | MOD_BIT(KC_LCTL), real));
         return false;
     }
     const uint8_t fente = keycode - CH_BASE;
@@ -728,7 +728,7 @@ bool process_record_bepo_host(uint16_t keycode, keyrecord_t *record) {
         const bool    maj  = tous & MOD_MASK_SHIFT;
         if (pressed && (tous & MOD_BIT(KC_RALT)) && (keycode == BP_EQL || (keycode == BP_G && maj))) {
             clear_oneshot_mods();
-            unregister_code(send_char(car(DISPO_BEPO, IDX(keycode), maj ? 3 : 2), 0, real));
+            unregister_code(envoyer_car(car(DISPO_BEPO, IDX(keycode), maj ? 3 : 2), 0, real));
             return false;
         }
         return true;
@@ -819,7 +819,7 @@ bool process_record_bepo_host(uint16_t keycode, keyrecord_t *record) {
         // « ; », il a déjà servi à choisir le caractère.
         uint8_t k = keep;
         if (cp == ' ') k |= want & MOD_MASK_SHIFT;
-        held[idx] = send_char(cp, k, real);
+        held[idx] = envoyer_car(cp, k, real);
     } else if (cp == D_1DK) {
         apres_1dk = true; // un accent déjà en attente le reste : ¯ ★ z = ǣ
     } else if (dead) {

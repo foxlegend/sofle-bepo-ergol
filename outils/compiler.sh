@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 Q=${SOURCES:-.sources}/qmk_firmware
 K=../keyboards/splitkb/aurora/sofle_v2/keymaps/bepo
 DRAP="-std=gnu11 -funsigned-char -fshort-enums -fcommon -Wall -g -fsanitize=address,undefined"
-DEF='-DMATRIX_ROWS=10 -DMATRIX_COLS=6 -DQMK_KEYBOARD_H="kb.h" -DQMK_KEYBOARD="t" -DQMK_KEYMAP="t" -DPRODUCT="t" -DMANUFACTURER="t" -DDEVICE_VER=1 -DVENDOR_ID=1 -DPRODUCT_ID=1 -DEEPROM_TEST_HARNESS -DEEPROM_ENABLE -DEXTRAKEY_ENABLE -DMAX_DEFERRED_EXECUTORS=1 -DDEBOUNCE=5'
+DEF='-DMATRIX_ROWS=10 -DMATRIX_COLS=6 -DQMK_KEYBOARD_H="kb.h" -DQMK_KEYBOARD="t" -DQMK_KEYMAP="t" -DPRODUCT="t" -DMANUFACTURER="t" -DDEVICE_VER=1 -DVENDOR_ID=1 -DPRODUCT_ID=1 -DEEPROM_TEST_HARNESS -DEEPROM_ENABLE -DEXTRAKEY_ENABLE -DMAX_DEFERRED_EXECUTORS=1 -DDEBOUNCE=5 -DSEND_STRING_ENABLE'
 VIS='-DSPLIT_KEYBOARD -DOLED_ENABLE -DRGB_MATRIX_ENABLE -DRGB_MATRIX_LED_COUNT=70 -DRGB_MATRIX_SPLIT={35,35} -DRGB_MATRIX_WS2812'
 INC="-I. -I$K -I$Q"
 for d in quantum quantum/keymap_extras quantum/logging quantum/process_keycode quantum/sequencer quantum/bootmagic quantum/nvm quantum/nvm/eeprom quantum/send_string quantum/split_common quantum/rgb_matrix quantum/rgb_matrix/animations quantum/rgb_matrix/animations/runners platforms platforms/test platforms/test/drivers tmk_core tmk_core/protocol drivers drivers/oled drivers/led lib/lib8tion lib/printf/src lib/printf/src/printf; do INC="$INC -I$Q/$d"; done
