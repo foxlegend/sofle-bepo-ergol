@@ -49,6 +49,8 @@ For Alt + Tab: Alt under the right thumb (fourth key), Tab under the left one.
 - A tapped Shift is for the next letter only. A second tap or Escape cancels it, and it is forgotten after
   two seconds.
 - A tapped Shift, then Space, gives an ordinary space. Hold Shift to get a no-break space.
+- The encoders: the left one turns the volume and mutes when pressed, the right one turns the pages and gives Enter
+  when pressed.
 - Ctrl, Alt and Win go with the letter you read: Ctrl + the C of the layout copies.
 - On the top row of bépo, Ctrl with + - / * keeps the sign (zoom, comment). The other keys, and all of them
   with Win or Shift, mean the digit.
@@ -148,6 +150,9 @@ The light underneath tells the mode: cyan for Navigation, green for Numbers, ora
 yellow for Shift, red for Caps Lock, white for Settings. At rest it tells the computer's layout: blue for US,
 white for AZERTY, purple for bépo, pink for Ergo-L.
 
+Lights and screens go off after five minutes without a key, and at once when the computer sleeps. Any key brings them
+back, and is typed as usual.
+
 ![Lights in bépo](../../../../../../docs/images/en/lights-bepo.png)
 
 ## Screens
@@ -238,7 +243,9 @@ It is chosen with the O key of the Settings layer (P in Ergo-L). The screens sho
 
 - One accent at a time: Vietnamese letters with two accents (ở, ế) are out of reach.
 - `SEND_STRING`, `tap_code`, combos and key overrides are not translated.
-- If accents get lost in a slow program, add `#define SENDER_STEP_DELAY 15` to `config.h`.
+- The keyboard reads no key while it sends a sign: from 10 to 50 ms as a rule, up to 90 ms for É on an AZERTY computer.
+- If accents get lost in a slow program, add `#define SENDER_STEP_DELAY 8` to `config.h`. Do not go much further: the time
+  above grows as much, and fast typing would lose letters.
 
 The full list is in [KNOWN_GAPS.md](../../../../../../KNOWN_GAPS.md): what was never tried for real, the computers that are
 not supported, and the signs that each one misses.
@@ -248,6 +255,7 @@ not supported, and the signs that each one misses.
 - **Keys**: `keymap.c`. A keycode names a place; the characters come from `layouts.c`.
 - **Hold Win, Alt, Ctrl and Shift on the home row**: remove the `//` before `#define HOME_ROW_MODS` in
   `config.h`. Try it once the rest feels natural.
+- **Rest**: `IDLE_TIMEOUT` in `config.h`, the time without a key before lights and screens go off.
 - **Timing**: `TAPPING_TERM` in `config.h`. Increase it if keys turn into layers too fast.
 - **Colors**: the tables at the top of `lights.c`.
 - **Scenes**: one file each in `scenes/`. `scenes/scene.h` tells what a scene must provide.

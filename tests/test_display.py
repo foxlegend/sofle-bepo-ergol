@@ -93,6 +93,36 @@ class CheatSheetTest(unittest.TestCase):
         self.assertNotEqual(before.leds, after.leds)
 
 
+class RestTest(unittest.TestCase):
+    """The screens go off when nobody uses the keyboard: a picture that stays on all day marks them."""
+
+    IDLE = wait(5 * 60 * 1000 + FRAME)
+    HALVES = ({}, {"NO_USB": 1, "RIGHT_HALF": 1})
+
+    def screens_are_on(self, script):
+        """Tells for each snapshot whether the screen shows something, the same way on both halves."""
+        results = [[any(image.screen) for image in snapshots(script, **half)] for half in self.HALVES]
+        self.assertEqual(*results)
+        return results[0]
+
+    def test_five_minutes_without_a_key(self):
+        """Any key brings the picture back, whatever the scene."""
+        script = "".join(
+            setting("SET_SCENE") + wait(4 * 60 * 1000) + SHOOT + self.IDLE + SHOOT + USER.tap("a") + SHOOT
+            for _ in range(4)
+        )
+        self.assertEqual(self.screens_are_on(script), [True, False, True] * 4)
+
+    def test_pinned_sheet_rests_too(self):
+        """Even a sheet that the user wants at all times."""
+        self.assertEqual(self.screens_are_on(setting("SET_PINNED_SHEET") + SHOOT + self.IDLE + SHOOT), [True, False])
+
+    def test_computer_asleep(self):
+        """Both halves follow the computer at once."""
+        script = USER.tap("a") + SHOOT + "Z 1\n" + wait(FRAME) + SHOOT + "Z 0\n" + wait(FRAME) + SHOOT
+        self.assertEqual(self.screens_are_on(script), [True, False, True])
+
+
 class LinkTest(unittest.TestCase):
     """The exchange between the halves."""
 

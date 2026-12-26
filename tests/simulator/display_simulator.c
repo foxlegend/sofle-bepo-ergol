@@ -6,11 +6,12 @@
 //   T ms               let time go by, drawing 25 pictures per second
 //   H host             choose the computer's layout
 //   R layout           receive a status with this layout, as the half without the USB cable does
+//   Z 1|0              put the computer to sleep, or wake it up
 //   S name             print a snapshot
 //
 // Output, for each snapshot:
 //   S name red,green,blue...   the 70 LEDs
-//   O byte...                  the 512 bytes of the screen
+//   O byte...                  the 512 bytes of the screen, all 0 when it is off
 //
 // Environment: RIGHT_HALF simulates the right half, NO_USB the half without the cable. With
 // UNPLUGGED, the other half never answers. The number of exchanges goes to the standard error.
@@ -41,6 +42,8 @@ void advance_time(uint32_t ms);
 static matrix_row_t     switches[MATRIX_ROWS];
 static uint8_t          led_colors[RGB_MATRIX_LED_COUNT][3];
 static uint8_t          screen[OLED_MATRIX_SIZE];
+static uint32_t         last_key_time      = 0;
+static bool             computer_is_asleep = false;
 static bool             is_left, has_usb, other_half_answers;
 static int              exchange_count = 0;
 static slave_callback_t status_receiver; // what status_sync.c registered
@@ -81,7 +84,16 @@ void oled_write_raw(const char *data, uint16_t size) {
 }
 
 bool oled_off(void) {
+    memset(screen, 0, sizeof(screen));
     return true;
+}
+
+uint32_t last_input_activity_elapsed(void) {
+    return timer_elapsed32(last_key_time);
+}
+
+bool rgb_matrix_get_suspend_state(void) {
+    return computer_is_asleep;
 }
 
 uint8_t rgb_matrix_get_val(void) {
@@ -143,6 +155,7 @@ static void wait(int ms) {
 static void send_key_event(int row, int column, int pressed) {
     const matrix_row_t bit = 1 << column;
     switches[row]          = pressed ? switches[row] | bit : switches[row] & ~bit;
+    last_key_time          = timer_read32();
     action_exec(MAKE_KEYEVENT(row, column, pressed));
     wait(FRAME_TIME);
 }
@@ -183,6 +196,8 @@ static void run_command(const char *line) {
         translator_set_host((host_t){user_settings()->host.system, value});
     } else if (sscanf(line, "R %d", &value) == 1) {
         receive_layout(value);
+    } else if (sscanf(line, "Z %d", &value) == 1) {
+        computer_is_asleep = value;
     } else if (sscanf(line, "S %98s", name) == 1) {
         print_snapshot(name);
     }

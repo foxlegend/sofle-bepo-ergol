@@ -22,6 +22,9 @@
 #endif
 
 // --- Lights and screens ------------------------------------------------------------------------
+#define IDLE_TIMEOUT 300000 // ms without a key: five minutes, then the lights and screens go off
+#define RGB_MATRIX_TIMEOUT IDLE_TIMEOUT
+#define OLED_TIMEOUT 0   // QMK's own timer never ends, as the scenes always move: see screen.c
 #define RGB_MATRIX_SLEEP // lights off while the computer sleeps
 #define RGB_MATRIX_KEYPRESSES
 #define ENABLE_RGB_MATRIX_SOLID_REACTIVE_SIMPLE
@@ -33,5 +36,8 @@
 // --- Link between the halves -------------------------------------------------------------------
 #ifndef SPLIT_LAYER_STATE_ENABLE
 #    define SPLIT_LAYER_STATE_ENABLE // the other half knows the active layer
+#endif
+#ifndef SPLIT_ACTIVITY_ENABLE
+#    define SPLIT_ACTIVITY_ENABLE // both halves go to rest, and wake up, together
 #endif
 #define SPLIT_TRANSACTION_IDS_USER SYNC_KEYBOARD_STATUS

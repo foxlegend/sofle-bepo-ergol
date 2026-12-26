@@ -59,7 +59,7 @@ class Snapshot:
     """What one half shows at a given moment."""
 
     leds: tuple  # 70 colors (red, green, blue), left half first
-    screen: tuple  # 512 bytes, see `picture_t` in canvas.h
+    screen: tuple  # 512 bytes, see `picture_t` in canvas.h. All 0 when it is off
 
 
 def snapshots(script, **environment):

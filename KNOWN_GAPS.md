@@ -14,7 +14,7 @@ the rest says so.
 
 | What | What we have instead |
 |---|---|
-| **The keyboard itself**: timing of the thumb keys, comfort, brightness, link between the halves | the real firmware, compiled for a PC and tested there |
+| **The keyboard itself**: timing of the thumb keys, comfort, brightness, link between the halves, rest of the lights and screens | the real firmware, compiled for a PC and tested there |
 | **Alt codes and Unicode codes**, in real programs | a simulated computer that follows the rules of Windows. Programs that use Alt for themselves may react differently |
 | **A real Mac** | layouts published by Unicode for OS X 10.9. ABC is assumed to be the same as U.S. |
 | **A real Linux desktop** | the library that desktops use, but no desktop. Ctrl + Shift + U is imitated |
@@ -80,7 +80,10 @@ send nothing, out of the 489 that the dead keys of bépo add, and the 370 of Erg
 - **Capitals on the simplest AZERTYs of Linux** need Caps Lock to be a real Caps Lock.
 - **Num Lock** goes on and off again for each Alt code when it was off: its light flickers.
 - **Slower signs.** A letter takes one key press; œ on Windows takes a whole code, about a twentieth of a second. If a slow
-  program loses some, raise `SENDER_STEP_DELAY`.
+  program loses some, raise `SENDER_STEP_DELAY` a little.
+- **Keys pressed during a slow sign.** The keyboard reads no key while it sends one: 10 to 50 ms as a rule, up to 90 ms for É
+  on an AZERTY Windows. A key pressed and released within that time is lost, and two keys may come out in the wrong
+  order. It should be rare at the default speed, but only a real keyboard can tell.
 - **Repeating.** When the computer can't repeat a sign by itself, the keyboard does, at its own speed.
 - **Shortcuts** made with an accented letter (Ctrl + É) send nothing, on purpose.
 - **Games** receive the letters you type, not the places you press: W A S D are scattered in bépo and in Ergo-L.
@@ -94,6 +97,8 @@ send nothing, out of the 489 that the dead keys of bépo add, and the 370 of Erg
   keymap.
 - Both halves need the same firmware. If they differ, the lights and screens of one half may stop following.
 - The keymap can't be changed with VIA or Vial.
+- **No room for another setting.** The 32 bits that QMK gives a keymap are full. The next one needs a shorter signature or
+  more memory, and the saved choices will probably have to be made again.
 - The titles on the screens are in French only.
 - Bépo's Ê key does not exist on this keyboard: ê is on the Navigation layer, or ^ then e.
 

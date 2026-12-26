@@ -31,20 +31,21 @@ ses doigts les attendent. Ce qui a bougé :
 | Microcontrôleur | **splitkb.com Liatris**, basé sur le **RP2040**, un par moitié |
 | Lumières | RGB par touche et éclairage du dessous |
 | Écrans | deux OLED de 128 × 32 pixels |
-| Molettes | une par moitié |
+| Molettes | une par moitié : volume à gauche, page précédente ou suivante à droite |
 
 Le fichier `.uf2` ne convient qu'à ce matériel. Pour un autre contrôleur, il faut recompiler (voir plus
 bas).
 
 ## Ce qu'il sait faire
 
-- **Tous les caractères** du bépo et d'Ergo-L, accents et touches mortes compris.
+- **Toutes les touches** du bépo et d'Ergo-L, accents et touches mortes compris. Quelques signes rares dépendent de
+  l'ordinateur : voir [ceux qui ne sortent pas](KNOWN_GAPS.md#signs-that-do-not-come-out), en anglais.
 - **Trois systèmes** : Windows, macOS et Linux, chacun en disposition US, en AZERTY, ou en bépo et Ergo-L là où
   ils sont installés.
 - **Des couches sous les pouces** : navigation, pavé numérique, symboles, réglages.
 - **Des lumières utiles** : chaque couche a sa couleur, et les touches qui servent s'allument.
 - **Des écrans animés** : aurore, jardin japonais, lucioles, Voie lactée, et un aide-mémoire dès qu'on
-  hésite.
+  hésite. Lumières et écrans s'éteignent après cinq minutes sans frappe.
 
 | Bépo | Ergo-L |
 |---|---|

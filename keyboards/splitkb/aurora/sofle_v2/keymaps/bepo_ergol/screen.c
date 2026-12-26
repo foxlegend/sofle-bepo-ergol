@@ -128,7 +128,20 @@ static void draw_status_line(bool blink, const keyboard_status_t *status) {
     draw_modifiers(blink, status);
 }
 
+/** Tells whether nobody is looking. A still picture on all day would leave its mark on the screens. */
+static bool must_rest(void) {
+#    ifdef RGB_MATRIX_ENABLE
+    // QMK only tells the half without the cable that the computer sleeps through its lights.
+    if (rgb_matrix_get_suspend_state()) return true;
+#    endif
+    return last_input_activity_elapsed() > IDLE_TIMEOUT;
+}
+
 void screen_draw(void) {
+    if (must_rest()) {
+        oled_off(); // the next picture switches the screen on again
+        return;
+    }
     static sheet_transition_t transition = {.wanted = SHEET_NONE, .shown = SHEET_BASE};
     static picture_t          scene;
 

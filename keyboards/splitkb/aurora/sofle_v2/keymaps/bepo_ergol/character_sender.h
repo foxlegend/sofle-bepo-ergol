@@ -4,7 +4,10 @@
 
 #include "characters.h"
 
-/** Pause between the steps of a key combination, in ms. Raise it if an application drops accents. */
+/**
+ * Pause between the steps of a key combination, in ms. Raise it a little if an application drops
+ * accents: the keyboard reads no key during these steps, and a sign takes up to eighteen of them.
+ */
 #ifndef SENDER_STEP_DELAY
 #    define SENDER_STEP_DELAY 5
 #endif

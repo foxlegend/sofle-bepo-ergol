@@ -23,18 +23,19 @@ lists the few keys that moved.
 | Microcontroller | **splitkb.com Liatris**, based on the **RP2040**, one per half |
 | Lights | per-key RGB and underglow |
 | Screens | two 128 × 32 OLED |
-| Encoders | one per half |
+| Encoders | one per half: volume on the left, page up and down on the right |
 
 The `.uf2` file only suits this hardware. Any other controller needs a new build, see below.
 
 ## What it does
 
-- **Every character** of bépo and Ergo-L, accents and dead keys included.
+- **Every key** of bépo and Ergo-L, accents and dead keys included. A few rare signs depend on the computer: see
+  [what does not come out](KNOWN_GAPS.md#signs-that-do-not-come-out).
 - **Three systems**: Windows, macOS and Linux, each in a US layout, in AZERTY, or in bépo or Ergo-L where they are installed.
 - **Layers under the thumbs**: navigation, number pad, symbols, settings.
 - **Lights that help**: each layer has its color, and the useful keys light up.
 - **Animated screens**: aurora, Japanese garden, fireflies, Milky Way, and a cheat sheet as soon as
-  you hesitate.
+  you hesitate. Lights and screens go off after five minutes without a key.
 
 | Bépo | Ergo-L |
 |---|---|
