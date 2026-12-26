@@ -1,0 +1,173 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* The games: choice, stage and panels. What moves is drawn on the canvas by js/games. */
+
+#games {
+    display: grid;
+    gap: 14px;
+    padding-top: 18px;
+}
+
+#games .options {
+    margin: 0;
+}
+
+.game-choice {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.game-choice button {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: 128px;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid var(--sky-line);
+    border-radius: 16px;
+    background: var(--sky-field);
+    color: var(--sky-ink);
+    text-align: left;
+}
+
+.game-choice button[aria-pressed="true"] {
+    border-color: var(--sky-pink);
+    box-shadow: 0 0 0 2px var(--sky-pink);
+}
+
+.game-choice img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.game-choice span {
+    position: relative;
+    padding: 44px 16px 12px;
+    background: linear-gradient(#041d2100, #041d21e6 55%);
+    font-size: 16px;
+    line-height: 1.35;
+}
+
+.game-choice b {
+    display: block;
+    font: 900 24px var(--title-font);
+}
+
+.game-choice i {
+    font-style: normal;
+}
+
+.stage {
+    position: relative;
+    height: clamp(440px, 66vh, 720px);
+    overflow: hidden;
+    border-radius: 18px;
+    background: #041a20;
+    touch-action: manipulation;
+}
+
+.stage:fullscreen {
+    height: 100vh;
+    border-radius: 0;
+}
+
+.stage canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Invisible, above the canvas: a tap anywhere opens the keyboard of a phone. */
+#game-field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: default;
+}
+
+.game-panel {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    gap: 12px;
+    place-content: center;
+    justify-items: center;
+    padding: 20px;
+    background: #0314188c;
+    text-align: center;
+}
+
+.game-panel h2 {
+    font-size: clamp(30px, 5vw, 54px);
+}
+
+.game-panel p {
+    max-width: 46ch;
+    font-size: 18px;
+}
+
+.game-panel .small {
+    color: var(--sky-soft-ink);
+    font-size: 15px;
+}
+
+.game-panel button {
+    min-height: 54px;
+    padding: 0 34px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--sky-pink);
+    color: var(--on-sky-pink);
+    font: 900 20px var(--title-font);
+}
+
+.game-panel dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 28px;
+    justify-content: center;
+    margin: 0;
+}
+
+.game-panel dl div {
+    display: grid;
+}
+
+.game-panel dt {
+    order: 2;
+    color: var(--sky-soft-ink);
+    font-size: 15px;
+}
+
+.game-panel dd {
+    margin: 0;
+    font: 900 30px var(--title-font);
+}
+
+@media (max-width: 700px) {
+    .game-choice button {
+        min-height: 104px;
+    }
+
+    .game-choice span {
+        padding: 40px 10px 10px;
+    }
+
+    .game-choice i {
+        display: none;
+    }
+
+    .game-choice b {
+        font-size: 18px;
+    }
+}

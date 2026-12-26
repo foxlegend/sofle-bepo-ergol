@@ -1,8 +1,13 @@
+# Firmware files
 *.uf2
 *.hex
 *.bin
+
+# Downloaded or built by tools/fetch_sources.sh and tests/build.sh
+.sources/
+tests/build/
+
+# Python and Node
 __pycache__/
-outils/.sources/
-outils/t
-outils/th
-outils/vis
+.ruff_cache/
+node_modules/

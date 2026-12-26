@@ -1,0 +1,128 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* Colors, type and elements shared by the whole site. */
+
+:root {
+    color-scheme: light dark;
+    --background: light-dark(#fff, #071c20);
+    --ink: light-dark(#0a2a2f, #e6f4f1);
+    --soft-ink: light-dark(#4a6267, #a3bdbb);
+    --line: light-dark(#cfdcdb, #24454a);
+    --tint: light-dark(#e3f7ef, #0d2d32);
+    --pink: light-dark(#b81f7d, #ff86cb);
+    --teal: light-dark(#007a5e, #4fe3b0);
+    --title-font: "Red Hat Display", "Red Hat Text", system-ui, sans-serif;
+    --text-font: "Red Hat Text", system-ui, sans-serif;
+    --key-font: "Red Hat Mono", ui-monospace, monospace;
+
+    /* The night sky at the top is dark in both themes. */
+    --sky-ink: #eafff8;
+    --sky-soft-ink: #c9ebe3;
+    --sky-field: #062a30;
+    --sky-panel: #041d21d9;
+    --sky-line: #4d8a88;
+    --sky-pink: #ff86cb;
+    --on-sky-pink: #33001f;
+}
+
+* {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+body {
+    margin: 0;
+    overflow-x: clip;
+    background: var(--background);
+    color: var(--ink);
+    font: 17px/1.55 var(--text-font);
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    font-family: var(--title-font);
+    line-height: 1.08;
+    text-wrap: balance;
+}
+
+h1 {
+    max-width: 22ch;
+    font-size: clamp(32px, 5.4vw, 60px);
+    font-weight: 900;
+}
+
+h2 {
+    font-size: clamp(28px, 4.4vw, 42px);
+    font-weight: 900;
+}
+
+h3 {
+    font-size: 20px;
+}
+
+p {
+    max-width: 66ch;
+    margin: 0;
+}
+
+ul {
+    display: grid;
+    gap: 8px;
+    max-width: 70ch;
+    margin: 0;
+    padding-left: 1.1em;
+}
+
+a {
+    color: var(--teal);
+}
+
+img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+button,
+select,
+input,
+textarea {
+    font: inherit;
+    font-size: 16px;
+}
+
+button {
+    cursor: pointer;
+}
+
+kbd {
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--tint);
+    font: 600 0.88em var(--key-font);
+    white-space: nowrap;
+}
+
+:focus-visible {
+    outline: 3px solid #ff5fb7;
+    outline-offset: 2px;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

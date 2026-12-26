@@ -1,0 +1,177 @@
+# Guide of the `bepo_ergol` keymap
+
+The computer stays in US International or in AZERTY. The keyboard sends the key presses that give the
+right character there, whether you type in bépo or in Ergo-L.
+
+Installing it is described in the [main README](../../../../../../README.md).
+
+- [Coming from a TypeMatrix 2030](#coming-from-a-typematrix-2030)
+- [Thumbs and layers](#thumbs-and-layers)
+- [Settings](#settings)
+- [Lights](#lights)
+- [Screens](#screens)
+- [Ergo-L](#ergo-l)
+- [What is sent to the computer](#what-is-sent-to-the-computer)
+- [Limits](#limits)
+- [Changing the keymap](#changing-the-keymap)
+
+## Coming from a TypeMatrix 2030
+
+This keymap was created for someone who typed bépo on a TypeMatrix 2030. The six columns of each hand are
+where that keyboard has them. Its seventh column on the right (%, W, Shift) does not exist on the Sofle:
+
+| Key | New place |
+|---|---|
+| W | left of B. This is the place schodet chose in the thread “Bépo sur Sofle” of the bépo forum |
+| Tab | left thumb, third key. Also left of B on the Navigation and Numbers layers |
+| % | AltGr + =, the key right before its old place. Also on the Numbers layer |
+| Right Shift | left thumb |
+| Enter, Backspace | under the thumbs. Pressing the right encoder also gives Enter |
+| Escape | left Ctrl, tapped alone |
+
+Moving % pushes a few signs away: ≠ is on AltGr + Shift + =, and ′ ″ ‰ are on the Numbers layer, on the
+bottom right, with °.
+
+For Alt + Tab: Alt under the right thumb (fourth key), Tab under the left one.
+
+## Thumbs and layers
+
+| Thumb | Tapped | Held |
+|---|---|---|
+| left, fourth key | Shift for the next letter | Shift |
+| left, large key | Backspace | Navigation layer |
+| right, large key | Space | Space |
+| right, second key | – | AltGr |
+| right, third key | Enter | Numbers layer |
+
+- To repeat Backspace: tap it, then hold it at once. To repeat Enter, tap it again.
+- A tapped Shift is for the next letter only. A second tap or Escape cancels it, and it is forgotten after
+  two seconds.
+- A tapped Shift, then Space, gives an ordinary space. Hold Shift to get a no-break space.
+- Ctrl, Alt and Win go with the letter you read: Ctrl + the C of the layout copies.
+- On the top row of bépo, Ctrl with + - / * keeps the sign (zoom, comment). The other keys, and all of them
+  with Win or Shift, mean the digit.
+
+Maps: [bépo](../../../../../../docs/images/en/bepo.png),
+[AltGr in bépo](../../../../../../docs/images/en/bepo-altgr.png),
+[Ergo-L](../../../../../../docs/images/en/ergol.png),
+[★ in Ergo-L](../../../../../../docs/images/en/ergol-star.png),
+[AltGr in Ergo-L](../../../../../../docs/images/en/ergol-altgr.png),
+[Navigation](../../../../../../docs/images/en/navigation.png),
+[Numbers](../../../../../../docs/images/en/numbers.png),
+[Settings](../../../../../../docs/images/en/settings.png).
+
+## Settings
+
+Hold Backspace, then AltGr. Every choice is saved. The keys below are named after bépo.
+
+| Key | Keycode | Effect |
+|---|---|---|
+| `"` | `SET_LAYOUT_BEPO` | type in bépo |
+| `«` | `SET_LAYOUT_ERGOL` | type in Ergo-L |
+| B | `SET_HOST_US` | the computer uses US International (at first start) |
+| É | `SET_HOST_FR` | the computer uses AZERTY |
+| P | `SET_HOST_BEPO` | the computer uses bépo |
+| O | `SET_UNICODE` | Unicode input: off, WinCompose (`W`), Windows codes (`H`) |
+| È | `SET_HELP_COLORS` | help colors, or the usual RGB effects |
+| `,` | `SET_PINNED_SHEET` | cheat sheet always on the screens, or on demand |
+| K | `SET_SCENE` | next animated scene |
+| `$` | `QK_BOOT` | prepares this half for a new firmware |
+
+## Lights
+
+| Color | Meaning |
+|---|---|
+| blue | home row, function keys |
+| soft white | other letters and signs |
+| pink | W and Tab in bépo (they moved), shortcuts of the Navigation layer |
+| yellow | Shift |
+| dim purple | Ctrl, Alt, Win |
+| cyan | Backspace, which opens Navigation, and the arrows of that layer |
+| green | Enter, which opens Numbers, and the digits |
+| orange | AltGr and accents |
+| red | erasing, Escape |
+| off | nothing there |
+
+After an accent, only the letters that can take it pulse in orange.
+
+The light underneath tells the mode: cyan for Navigation, green for Numbers, orange for AltGr or an accent,
+yellow for Shift, red for Caps Lock, white for Settings. At rest it tells the computer's layout: blue for US
+International, white for AZERTY, purple for bépo.
+
+![Lights in bépo](../../../../../../docs/images/en/lights-bepo.png)
+
+## Screens
+
+At rest and while typing, a scene follows your speed:
+
+1. **Aurora**, over mountains, a cabin and a lake. Each key lights a ray.
+2. **Japanese garden**. Each key frees a petal, and typing fast raises the wind.
+3. **Fireflies**, one per key. They go out one by one when you stop; the deer looks up when you type.
+4. **Milky Way**. Your keys light stars that form constellations.
+
+![The four scenes](../../../../../../docs/images/en/scenes.gif)
+
+When you hold a layer key, the screens show what each key of that half does. The sheet opens at once for the
+layers, and only if you hesitate for AltGr (0.2 s), Shift and accents (0.35 s). From top to bottom: the five
+columns of letters, the thumb keys, and after ↕ the outer column. Pressed keys are inverted.
+
+The bottom line always shows the computer's layout (US, FR, BP), yours (`b` or `e`), and the modifiers in
+use. The titles of the sheets are in French, like the layouts: MAJ is Shift, RÉG is Settings.
+
+## Ergo-L
+
+When you switch, a wave of light crosses both halves in one second, orange and rightwards for Ergo-L, blue and
+leftwards for bépo, and the screens write the name of the layout. There is nothing to wait for: the keyboard
+already types in the new layout.
+
+![Switching layouts](../../../../../../docs/images/en/layout-change.gif)
+
+- The tables follow [Ergo-L 1.0](https://ergol.org).
+- ★ is right of D. Tap ★, then a letter: ★ E = è, ★ S = é, ★ A = à, ★ N = ê, ★ C = ç, ★ O = œ. ★ then Space
+  gives ’. ★ ★ then a vowel gives a diaeresis.
+- A key without an accent just gives its letter after ★. Escape or Backspace cancels ★.
+- The symbols of code are on AltGr, under the right thumb.
+- Tab is back at the left of Q, and the third thumb key is a Ctrl.
+- Outer columns: `` ` `` Tab Shift Ctrl on the left, / = ' \ on the right. The keys [ ] and < > have no room of
+  their own: these signs are on AltGr.
+- Every dead key of Ergo-L is there, on AltGr + Shift. Followed by a space, they give their sign.
+- An accent may be combined with ★: ¯ then ★ Z = ǣ.
+
+## What is sent to the computer
+
+1. The key of the computer's layout that bears the character (é, «, €...);
+2. otherwise one of its dead keys, then the letter (ê, à...);
+3. otherwise the code Alt + 0nnn (œ, …, –, —, “ ”, no-break space, É in AZERTY);
+4. otherwise Unicode input, if you turned it on: ≠ ≤ ≥ ₂ ⁴ ā ő ş ẞ α ₿...
+
+Without Unicode input, the narrow no-break space becomes a no-break space, the no-break hyphen a hyphen, and
+the other characters of the last group send nothing. French, English and code never need it.
+
+Two ways to turn it on, chosen with the O key of the Settings layer:
+
+- **Windows codes (`H`)**, nothing to install. Run this once in a command prompt, then log out and back in:
+
+      reg add "HKCU\Control Panel\Input Method" /v EnableHexNumpad /t REG_SZ /d 1
+
+  Not every program accepts them, and a menu may open if the setting is missing.
+- **WinCompose (`W`)**, more reliable where it is installed. In its settings, choose **Scroll Lock** as the
+  Compose key, not right Alt, which is AltGr. Only use it where WinCompose runs: elsewhere the sequence would be
+  typed in clear and end with **Enter**, which may send a message.
+
+## Limits
+
+- One accent at a time: Vietnamese letters with two accents (ở, ế) are out of reach.
+- `SEND_STRING`, `tap_code`, combos and key overrides are not translated.
+- If accents get lost in a slow program, add `#define SENDER_STEP_DELAY 15` to `config.h`.
+
+## Changing the keymap
+
+- **Keys**: `keymap.c`. A keycode names a place; the characters come from `layouts.c`.
+- **Hold Win, Alt, Ctrl and Shift on the home row**: remove the `//` before `#define HOME_ROW_MODS` in
+  `config.h`. Try it once the rest feels natural.
+- **Timing**: `TAPPING_TERM` in `config.h`. Increase it if keys turn into layers too fast.
+- **Colors**: the tables at the top of `lights.c`.
+- **Scenes**: one file each in `scenes/`. `scenes/scene.h` tells what a scene must provide.
+
+How the code is organized: [CONTRIBUTING.md](../../../../../../CONTRIBUTING.md).

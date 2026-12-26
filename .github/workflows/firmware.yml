@@ -1,5 +1,5 @@
-# Compile le firmware à chaque envoi et dépose le .uf2 dans les « Releases ».
-# D'après le modèle officiel https://github.com/qmk/qmk_userspace
+# Compiles the firmware on each push, and puts the .uf2 file in the "latest" release.
+# Based on the official template: https://github.com/qmk/qmk_userspace
 name: Firmware
 
 on:
@@ -12,13 +12,13 @@ permissions:
 
 jobs:
   build:
-    name: Compiler
+    name: Build
     uses: qmk/.github/.github/workflows/qmk_userspace_build.yml@main
     with:
       qmk_repo: qmk/qmk_firmware
-      qmk_ref: 6edd6171afbf32db7149817868f47aadf6259ebe # version avec laquelle tout a été testé
+      qmk_ref: 6edd6171afbf32db7149817868f47aadf6259ebe # the version everything was tested with
 
   publish:
-    name: Publier
+    name: Publish
     uses: qmk/.github/.github/workflows/qmk_userspace_publish.yml@main
     needs: build

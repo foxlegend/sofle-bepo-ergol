@@ -1,6 +1,6 @@
 {
     "userspace_version": "1.0",
     "build_targets": [
-        ["splitkb/aurora/sofle_v2/rev1", "bepo"]
+        ["splitkb/aurora/sofle_v2/rev1", "bepo_ergol"]
     ]
 }

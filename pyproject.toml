@@ -1,0 +1,11 @@
+# Style of the Python files, checked by `ruff check` and `ruff format`.
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+exclude = [".sources"]
+
+[tool.ruff.lint]
+# E, F, W: errors. I: import order. B: likely bugs. SIM, UP, C4: simplifications.
+# D1: every module, class, method and function has a docstring.
+select = ["E", "F", "W", "I", "B", "SIM", "UP", "C4", "D1"]
+ignore = ["D104", "D105", "D107"] # empty __init__.py files, __str__ and __init__: the class docstring is enough

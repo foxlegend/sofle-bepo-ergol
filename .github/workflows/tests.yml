@@ -1,4 +1,4 @@
-# Rejoue la frappe sur un PC simulé : US International, AZERTY et bépo.
+# Types on a simulated PC in US International, AZERTY and bépo, and tests the web site.
 name: Tests
 
 on:
@@ -11,10 +11,40 @@ permissions:
   contents: read
 
 jobs:
-  tests:
+  firmware:
+    name: Firmware and tools
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-      - run: sudo apt-get update && sudo apt-get install -y gcc libx11-data xkb-data librsvg2-bin python3-yaml python3-pil
-      - run: ./outils/preparer.sh
-      - run: ./outils/tester.sh
+      - run: sudo apt-get update && sudo apt-get install -y gcc libx11-data x11proto-dev xkb-data librsvg2-bin fonts-inter python3-yaml python3-pil
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: tools/fetch_sources.sh
+      - run: tests/run.sh
+      - name: Check that the generated tables are up to date
+        run: |
+          python3 -m tools.generate_dead_key_tables
+          python3 -m tools.generate_font
+          python3 -m tools.generate_site_data
+          git diff --exit-code
+
+  style:
+    name: Style
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: pipx run --spec ruff==0.16.9 ruff check tests tools
+      - run: pipx run --spec ruff==0.16.9 ruff format --check tests tools
+      - run: find keyboards tests/simulator -name '*.[ch]' -print0 | xargs -0 clang-format --dry-run --Werror
+
+  site:
+    name: Web site
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright-core@1
+      - run: node --test --test-reporter=spec tests/site/browser.test.mjs

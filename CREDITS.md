@@ -1,20 +1,22 @@
-# Crédits et licences
+# Credits and licenses
 
-Ce dépôt est distribué sous licence GPL, version 2 ou ultérieure (voir `LICENSE`), comme
-QMK dont il dépend.
+This repository is distributed under the GPL, version 2 or later (see `LICENSE`), like QMK, which it
+depends on.
 
-- **[QMK](https://github.com/qmk/qmk_firmware)** : GPL-2.0-or-later. `config.h` part de la
-  configuration de splitkb.com pour l'Aurora Sofle v2 ; une partie des signes de `police.h`
-  vient de la police de QMK.
-- **[Bépo](https://bepo.fr)** : la disposition et ses touches mortes.
-- **[Ergo-L](https://ergol.org)** : la disposition, sous licence WTFPL.
-- **[kalamine](https://github.com/OneDeadKey/kalamine)** : tables des touches mortes, reprises
-  dans `mortes.h`, sous licence MIT reproduite ci-dessous.
-- **[Inter](https://rsms.me/inter/)** : police des aide-mémoire PDF, sous licence SIL Open Font License 1.1.
-- **X.Org** : tables Compose, pour le cornu et le crochet du bépo, et référence des tests.
-- La place du W vient de la keymap que schodet a partagée sur le forum bépo.
+- **[QMK](https://github.com/qmk/qmk_firmware)**: GPL-2.0-or-later. `config.h` started from splitkb.com's
+  configuration of the Aurora Sofle v2, and part of the signs of `font_glyphs.h` come from QMK's font.
+- **[Bépo](https://bepo.fr)**: the layout and its dead keys.
+- **[Ergo-L](https://ergol.org)**: the layout, under the WTFPL license.
+- **[kalamine](https://github.com/OneDeadKey/kalamine)**: the dead key tables of `dead_key_tables.h`, under the
+  MIT license copied below.
+- **[Inter](https://rsms.me/inter/)**: font of the images and printable sheets, and
+  **[Red Hat Display, Text and Mono](https://github.com/RedHatOfficial/RedHatFont)**: fonts of the web site. SIL
+  Open Font License 1.1.
+- **X.Org**: Compose tables, for the horn and hook of bépo, and the reference of the tests.
+- The place of W comes from the keymap that schodet shared on the bépo forum.
+- **Claude**, Anthropic's AI, wrote the code and the documentation.
 
-## Licence de kalamine
+## License of kalamine
 
 ```
 MIT License

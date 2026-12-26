@@ -1,0 +1,281 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* The trainer: lessons, exercises and the drawing of the keyboard. */
+
+.lesson-list {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 18px 2px 10px;
+}
+
+.lesson-list button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--sky-line);
+    border-radius: 10px;
+    background: #062a30b0;
+    color: var(--sky-ink);
+}
+
+.lesson-list button[aria-pressed="true"] {
+    border-color: var(--sky-pink);
+    background: var(--sky-pink);
+    color: var(--on-sky-pink);
+    font-weight: 600;
+}
+
+.lesson-list .mastered::after {
+    color: #5df0bb;
+    font-weight: 600;
+    content: " ✓";
+}
+
+.lesson-list [aria-pressed="true"].mastered::after {
+    color: inherit;
+}
+
+.lesson-advice {
+    min-height: 3.1em;
+    max-width: 78ch;
+    color: var(--sky-soft-ink);
+    font-size: 16px;
+}
+
+.lesson-advice b {
+    color: #fff;
+}
+
+.options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    align-items: center;
+    margin: 12px 0;
+}
+
+.options select,
+.options button {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--sky-line);
+    border-radius: 10px;
+    background: var(--sky-field);
+    color: var(--sky-ink);
+}
+
+.options label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+}
+
+.options input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--sky-pink);
+}
+
+.options input[type="range"] {
+    width: 110px;
+    height: 44px;
+}
+
+/* Typing exercise */
+
+.target-text {
+    min-height: 5.2em;
+    padding: 16px 18px;
+    border-radius: 14px 14px 0 0;
+    background: var(--sky-panel);
+    font: 400 clamp(19px, 2.5vw, 26px) / 1.6 var(--key-font);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.target-text .right {
+    color: #6fd9b4;
+}
+
+.target-text .wrong {
+    border-radius: 4px;
+    background: #b3206f;
+    color: #fff;
+}
+
+.target-text .next {
+    border-radius: 4px;
+    background: var(--sky-ink);
+    color: #06343a;
+}
+
+.target-text .later {
+    color: #e4f5f0;
+}
+
+.typing-field {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    padding: 13px 18px;
+    border: 0;
+    border-radius: 0 0 14px 14px;
+    background: var(--sky-ink);
+    color: #06343a;
+    font: 600 20px var(--key-font);
+}
+
+.typing-field::placeholder {
+    color: #3c6b6c;
+    font-weight: 400;
+}
+
+.status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 26px;
+    align-items: baseline;
+    min-height: 50px;
+    padding: 12px 2px;
+    font-size: 16px;
+}
+
+.status b {
+    margin-right: 5px;
+    font: 900 24px var(--title-font);
+}
+
+.status .hint {
+    color: #ffc6e6;
+    font-weight: 600;
+}
+
+/* Editing exercise */
+
+.editing-panes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 14px;
+}
+
+.editing-panes textarea,
+.editing-panes pre {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--sky-panel);
+    font: 400 18px/1.6 var(--key-font);
+    overflow-x: auto;
+}
+
+.editing-panes textarea {
+    min-height: 150px;
+    background: var(--sky-ink);
+    color: #06343a;
+}
+
+/* Gestures and quiz */
+
+#gesture-zone {
+    display: grid;
+    gap: 4px;
+    align-content: center;
+    justify-items: center;
+    width: 100%;
+    min-height: 150px;
+    padding: 14px;
+    border: 2px solid var(--sky-line);
+    border-radius: 16px;
+    background: var(--sky-panel);
+    color: #fff;
+    text-align: center;
+}
+
+#gesture-zone:focus {
+    border-color: var(--sky-pink);
+    outline: none;
+}
+
+#gesture-zone b {
+    font: 900 clamp(26px, 4vw, 42px) / 1.1 var(--title-font);
+}
+
+#gesture-zone span {
+    min-height: 1.6em;
+    color: var(--sky-soft-ink);
+    font-size: 16px;
+}
+
+/* Drawing of the keyboard */
+
+.keyboard {
+    display: flex;
+    gap: clamp(8px, 2vw, 30px);
+    justify-content: center;
+}
+
+.keyboard svg {
+    display: block;
+    width: 50%;
+    max-width: 520px;
+    height: auto;
+}
+
+.keyboard text {
+    font-family: var(--key-font);
+    font-weight: 600;
+    pointer-events: none;
+    text-anchor: middle;
+}
+
+.keyboard .key rect {
+    stroke: #7fd3c3;
+    stroke-opacity: 0.35;
+}
+
+.keyboard.pointable .key {
+    cursor: pointer;
+}
+
+.keyboard.pointable .key:hover rect {
+    stroke: var(--sky-pink);
+    stroke-opacity: 1;
+    stroke-width: 3;
+}
+
+/* What a key is for, at this moment: fill of the key, then color of its label. */
+.key.plain { --key: #0a3136; --label: #eafff8; }
+.key.letter { --key: #0d4147; --label: #eafff8; }
+.key.home { --key: #1f6b70; --label: #eafff8; }
+.key.learning { --key: #2fbf92; --label: #042019; }
+.key.wanted { --key: #ff86cb; --label: #33001f; }
+.key.held { --key: #eafff8; --label: #06343a; }
+.key.mistake { --key: #b3206f; --label: #fff; }
+
+.key rect {
+    fill: var(--key);
+}
+
+.key text {
+    fill: var(--label);
+}
+
+.key path {
+    stroke: var(--label);
+    stroke-width: 2;
+}
+
+@media (max-width: 560px) {
+    .keyboard {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .keyboard svg {
+        width: 100%;
+    }
+}

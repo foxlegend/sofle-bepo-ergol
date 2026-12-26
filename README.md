@@ -1,92 +1,97 @@
-# Bépo et Ergo-L sur Aurora Sofle v2
+# Bépo and Ergo-L on the Aurora Sofle v2
 
-**Français** | [English](README.en.md)
+**English** | [Français](README.fr.md)
 
-Un firmware QMK qui fait taper en **bépo** ou en **Ergo-L** sur un PC réglé en
-**US International** ou en **AZERTY**. C'est le clavier qui traduit : rien à installer
-sur l'ordinateur, et on change de disposition d'un geste.
+A QMK firmware that types in **bépo** or in **Ergo-L** on **computers where you can't install
+those layouts**: a locked work PC, a shared machine, a school computer. The computer stays in
+**US International** or in **AZERTY**, and the keyboard does the translation.
 
-![Le clavier et ses écrans pendant la frappe](docs/images/8-demo-animee.gif)
+**[Learn it on the web site](https://foxlegend.github.io/sofle-bepo-ergol/)**: lessons, games and
+printable sheets, in English and in French.
 
-## Matériel visé
+![The keyboard, its lights and its screens while typing](docs/images/en/demo.gif)
+
+It was created for someone who typed bépo on a **TypeMatrix 2030**: letters stay where those
+fingers expect them, and [the guide](keyboards/splitkb/aurora/sofle_v2/keymaps/bepo_ergol/README.md#coming-from-a-typematrix-2030)
+lists the few keys that moved.
+
+## Hardware
 
 | | |
 |---|---|
-| Clavier | **splitkb.com Aurora Sofle v2** (rev1), cible QMK `splitkb/aurora/sofle_v2/rev1` |
-| Microcontrôleur | **splitkb.com Liatris**, basé sur le **RP2040**, un par moitié |
-| Lumières | RGB par touche et éclairage du dessous |
-| Écrans | deux OLED de 128 × 32 pixels |
-| Molettes | une par moitié |
+| Keyboard | **splitkb.com Aurora Sofle v2** (rev1), QMK target `splitkb/aurora/sofle_v2/rev1` |
+| Microcontroller | **splitkb.com Liatris**, based on the **RP2040**, one per half |
+| Lights | per-key RGB and underglow |
+| Screens | two 128 × 32 OLED |
+| Encoders | one per half |
 
-Le fichier `.uf2` fourni ne convient qu'à ce matériel. Pour un autre contrôleur, il faut
-recompiler (voir plus bas).
+The `.uf2` file only suits this hardware. Any other controller needs a new build, see below.
 
-## Ce qu'il sait faire
+## What it does
 
-- **Tous les caractères** du bépo et d'Ergo-L, accents et touches mortes compris.
-- **Trois réglages de PC** : US International, AZERTY, ou bépo natif.
-- **Des couches pensées pour les pouces** : navigation, pavé numérique, symboles, réglages.
-- **Des lumières utiles** : chaque couche a sa couleur, et les touches qui servent s'allument.
-- **Des écrans animés** : aurore, jardin japonais, lucioles, Voie lactée, et un aide-mémoire
-  dès qu'on hésite.
+- **Every character** of bépo and Ergo-L, accents and dead keys included.
+- **Three settings for the computer**: US International, AZERTY, or bépo where it is available.
+- **Layers under the thumbs**: navigation, number pad, symbols, settings.
+- **Lights that help**: each layer has its color, and the useful keys light up.
+- **Animated screens**: aurora, Japanese garden, fireflies, Milky Way, and a cheat sheet as soon as
+  you hesitate.
 
 | Bépo | Ergo-L |
 |---|---|
-| ![Bépo](docs/images/1-bepo.png) | ![Ergo-L](docs/images/11-ergol.png) |
+| ![Bépo](docs/images/en/bepo.png) | ![Ergo-L](docs/images/en/ergol.png) |
 
-## État du projet
+## Status
 
-Le firmware compile, et son moteur est testé en simulation : ses frappes sont relues par un
-PC virtuel dans les trois réglages. **Il n'a pas encore été essayé sur un vrai clavier.** Gardez votre firmware actuel sous la main avant de flasher.
+The firmware compiles, and automatic tests read what it types on simulated computers, in the three
+settings. **It has not been tried on a real keyboard yet.** Keep your current firmware at hand.
 
-## Installer
+## Install
 
-1. Dans **Releases**, à droite de cette page, télécharger le fichier `.uf2`. GitHub le
-   compile à chaque modification (onglet **Actions**).
-2. Débrancher l'USB, puis le câble entre les deux moitiés. Jamais l'inverse.
-3. Brancher une moitié en USB et appuyer deux fois vite sur reset. Un lecteur `RPI-RP2`
-   apparaît : y copier le fichier.
-4. Faire de même avec l'autre moitié, avec le même fichier.
-5. Tout débrancher, relier les deux moitiés, puis rebrancher l'USB.
-6. Dans Windows, choisir « États-Unis (international) » ou « Français (AZERTY) », puis le
-   même réglage sur le clavier : tenir Retour arrière, puis AltGr, et taper B (US) ou É
-   (AZERTY).
+1. Download the `.uf2` file from **Releases**, on the right of this page.
+2. Unplug USB, then the cable between the halves. Never the other way round.
+3. Plug one half into USB and press reset twice, quickly. A drive named `RPI-RP2` appears: copy the
+   file to it.
+4. Do the same with the other half and the same file.
+5. Unplug USB, connect the halves, then plug USB back in.
+6. In Windows, choose “United States-International” or “French (AZERTY)”, then tell the keyboard:
+   hold Backspace, then AltGr, and tap B (US) or É (AZERTY).
 
-Pour changer de disposition : tenir Retour arrière, puis AltGr, et taper la 2e touche du haut
-(bépo) ou la 3e (Ergo-L).
+To change what you type: hold Backspace, then AltGr, and tap the second key of the top row (bépo) or
+the third one (Ergo-L).
 
-Le [guide complet](keyboards/splitkb/aurora/sofle_v2/keymaps/bepo/LISEZMOI.md) décrit chaque
-touche, les couleurs, les écrans, la saisie Unicode et les réglages.
+## Layers
 
-## Les couches
-
-| Couche | Comment | Image |
+| Layer | How | Map |
 |---|---|---|
-| Navigation | tenir Retour arrière | [voir](docs/images/3-navigation.png) |
-| Chiffres | tenir Entrée | [voir](docs/images/5-chiffres.png) |
-| Symboles | tenir AltGr | [bépo](docs/images/2-bepo-altgr.png), [Ergo-L](docs/images/13-ergol-altgr.png) |
-| Accents d'Ergo-L | taper ★ | [voir](docs/images/12-ergol-accents.png) |
-| Réglages | tenir Retour arrière, puis AltGr | [voir](docs/images/4-reglages.png) |
+| Navigation | hold Backspace | [see](docs/images/en/navigation.png) |
+| Numbers | hold Enter | [see](docs/images/en/numbers.png) |
+| Symbols | hold AltGr | [bépo](docs/images/en/bepo-altgr.png), [Ergo-L](docs/images/en/ergol-altgr.png) |
+| Accents of Ergo-L | tap ★ | [see](docs/images/en/ergol-star.png) |
+| Settings | hold Backspace, then AltGr | [see](docs/images/en/settings.png) |
 
-## Apprendre
+To print, two A4 pages each: [bépo](docs/print/en/bepo.pdf), [Ergo-L](docs/print/en/ergol.pdf).
 
-- **Page d'entraînement** : [`docs/index.html`](docs/index.html). Leçons de bépo, d'Ergo-L et
-  des couches, trois jeux sonores, et une comparaison chiffrée des deux dispositions. À
-  télécharger avec `docs/jeux.js` puis à ouvrir dans un navigateur, ou à mettre en ligne :
-  Settings, Pages, branche `main`, dossier `/docs`.
-- **À imprimer**, en A4 recto verso : [bépo](docs/aide-memoire-bepo.pdf) et
-  [Ergo-L](docs/aide-memoire-ergol.pdf).
-
-## Compiler soi-même
+## Build it yourself
 
     qmk config user.overlay_dir="$(pwd)"
-    qmk compile -kb splitkb/aurora/sofle_v2/rev1 -km bepo
+    qmk compile -kb splitkb/aurora/sofle_v2/rev1 -km bepo_ergol
 
-Autre contrôleur : changer `CONVERT_TO` dans le `rules.mk` de la keymap. Les tests sont
-décrits dans [`outils/`](outils/LISEZMOI.md).
+For another controller, change `CONVERT_TO` in the `rules.mk` of the keymap.
 
-## Licence
+## Documentation
 
-[GPL-2.0-or-later](LICENSE) : une licence libre et open source, la même que celle de QMK. Vous
-pouvez utiliser, modifier et redistribuer ce projet, à condition de garder la même licence et
-de fournir les sources. Emprunts et remerciements : [CREDITS.md](CREDITS.md).
+- [Guide of the keymap](keyboards/splitkb/aurora/sofle_v2/keymaps/bepo_ergol/README.md): every key,
+  colors, screens, Unicode input, options.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how the code is organized, tests and generators.
+- [CODE_REVIEW.md](CODE_REVIEW.md): what a review found, and what was changed.
+
+## Made with an AI
+
+Claude, Anthropic's AI, wrote this project: firmware, tests, images, web site and documentation. The
+person who types on the keyboard asked for it, chose and corrected.
+
+## License
+
+[GPL-2.0-or-later](LICENSE), the free and open source license of QMK. You may use, change and share
+this project, provided you keep the same license and give the sources. Borrowed work and thanks:
+[CREDITS.md](CREDITS.md).

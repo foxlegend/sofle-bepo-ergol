@@ -1,0 +1,273 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* The night sky with its navigation, and the prose below it. */
+
+.sky {
+    position: relative;
+    overflow: hidden;
+    padding: 20px max(4vw, 14px) 34px;
+    background: url("../images/night-sky.svg") center / cover, linear-gradient(#062a30, #0b3d43 62%, #0a2a30);
+    color: var(--sky-ink);
+    color-scheme: dark;
+}
+
+.sky-content {
+    max-width: 1160px;
+    margin: auto;
+}
+
+.top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+nav a,
+#language-switch {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: var(--sky-ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+@media (max-width: 700px) {
+    nav a {
+        padding: 0 10px;
+        font-size: 16px;
+    }
+}
+
+nav a[aria-current] {
+    background: var(--sky-ink);
+    color: #06343a;
+}
+
+#language-switch {
+    border: 1px solid var(--sky-line);
+    background: var(--sky-field);
+}
+
+/* Home page */
+
+.hero {
+    display: grid;
+    gap: 18px;
+    padding: clamp(28px, 6vw, 72px) 0 20px;
+}
+
+.hero p {
+    font-size: 19px;
+}
+
+.hero img {
+    width: 100%;
+    margin-top: 14px;
+    border-radius: 14px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.actions a {
+    display: flex;
+    align-items: center;
+    min-height: 50px;
+    padding: 0 24px;
+    border: 1px solid var(--sky-line);
+    border-radius: 99px;
+    background: var(--sky-field);
+    color: var(--sky-ink);
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.actions .main-action {
+    border-color: var(--sky-pink);
+    background: var(--sky-pink);
+    color: var(--on-sky-pink);
+}
+
+.map {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+
+/* Prose */
+
+.band {
+    padding: clamp(32px, 5vw, 64px) max(5vw, 16px);
+}
+
+.band.tinted {
+    background: var(--tint);
+}
+
+.content {
+    display: grid;
+    gap: 28px;
+    max-width: 1160px;
+    margin: auto;
+}
+
+footer.band {
+    padding: 28px max(5vw, calc(50vw - 580px));
+    border-top: 1px solid var(--line);
+    color: var(--soft-ink);
+    font-size: 15px;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 28px 40px;
+}
+
+.columns > div {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+}
+
+.plan {
+    border-top: 3px solid var(--ink);
+}
+
+.plan > div {
+    display: grid;
+    grid-template-columns: 9em 1fr 1fr;
+    gap: 6px 24px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.plan b {
+    font: 900 20px var(--title-font);
+}
+
+@media (max-width: 700px) {
+    .plan > div {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* The eight resting keys: the bépo letter above the Ergo-L one. */
+
+.home-row-changes {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+    max-width: 760px;
+}
+
+.home-row-changes div {
+    padding: 8px 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.home-row-changes div:nth-child(5) {
+    margin-left: 10px;
+}
+
+.home-row-changes span {
+    display: block;
+    color: var(--soft-ink);
+    font-size: 15px;
+}
+
+.home-row-changes b {
+    color: var(--pink);
+    font: 900 clamp(20px, 4vw, 32px) var(--title-font);
+}
+
+.home-row-changes .unchanged b {
+    color: var(--teal);
+}
+
+/* Analysis */
+
+.headline-number {
+    color: var(--pink);
+    font: 900 clamp(40px, 8vw, 84px) / 1 var(--title-font);
+}
+
+.charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    gap: 34px 44px;
+}
+
+.charts section {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+}
+
+.charts p {
+    color: var(--soft-ink);
+    font-size: 16px;
+}
+
+.chart-row {
+    display: grid;
+    grid-template-columns: 4.6em 1fr;
+    gap: 3px 10px;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 15px;
+}
+
+/* A bar takes the share --share of the width, and is followed by its value. */
+.bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.bar::before {
+    flex: none;
+    width: calc((100% - 4.6em) * var(--share));
+    height: 18px;
+    border-radius: 0 4px 4px 0;
+    background: var(--teal);
+    content: "";
+}
+
+.bar.bepo::before,
+.chart-legend .bepo {
+    background: var(--soft-ink);
+}
+
+.chart-legend {
+    display: flex;
+    gap: 20px;
+}
+
+.chart-legend b {
+    padding: 2px 10px;
+    border-radius: 4px;
+    background: var(--teal);
+    color: var(--background);
+    font-size: 16px;
+}
