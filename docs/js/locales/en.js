@@ -195,7 +195,7 @@ export const ENGLISH = {
             ],
             signs: [
                 "Symbols",
-                "<b>AltGr</b> is under the right thumb. <b>{ }</b> on Y and X, <b>[ ] &lt; &gt;</b> on the top row, <b>_</b> on Space.",
+                "<b>AltGr</b> is under the right thumb. <b>{ }</b> on Y and X, <b>[ ] &lt; &gt;</b> on the top row. For <b>_</b>, <b>tap</b> AltGr, then Space.",
             ],
             digits: [
                 "Digits",
@@ -261,7 +261,7 @@ export const ENGLISH = {
             ],
             deleting: [
                 "Deleting",
-                "Everything under the right little finger: <b>Delete</b> at the top, <b>Backspace</b> at rest, <b>delete the word</b> at the bottom.",
+                "Everything under the right little finger: <b>Delete</b> at the top, <b>delete the word</b> at rest, <b>Backspace</b> at the bottom.",
             ],
             selecting: [
                 "Selecting",
@@ -282,7 +282,7 @@ export const ENGLISH = {
             ],
             brackets: [
                 "Brackets",
-                "<b>Hold AltGr</b> with the right thumb. Start with the pairs: they are everywhere in code.",
+                "<b>Hold AltGr</b> with the right thumb, or tap it for a single sign. Start with the pairs: they are everywhere in code.",
             ],
             otherSigns: ["Other signs", "The rest of the <b>AltGr</b> layer, mixed with the direct signs."],
             settings: [
@@ -312,7 +312,7 @@ export const ENGLISH = {
         changes: [
             [
                 "The thumbs work",
-                "Left: <kbd>Tab</kbd>, <kbd>Shift</kbd> and <kbd>Backspace</kbd>. Right: <kbd>Space</kbd>, <kbd>AltGr</kbd> and <kbd>Enter</kbd>. Shift can be tapped: it applies to the next letter.",
+                "Left: <kbd>Tab</kbd>, <kbd>Shift</kbd> and <kbd>Backspace</kbd>. Right: <kbd>Space</kbd>, <kbd>AltGr</kbd> and <kbd>Enter</kbd>. Shift and AltGr can be tapped: they apply to the next key.",
             ],
             [
                 "W and % moved",
@@ -375,7 +375,7 @@ export const ENGLISH = {
             ["Numbers", "Right thumb on <kbd>Enter</kbd>, held. Number pad under the left hand."],
             [
                 "AltGr",
-                "Right thumb on <kbd>AltGr</kbd>, held. Every sign of code. It is the only layer that changes with the layout.",
+                "Right thumb on <kbd>AltGr</kbd>, held, or tapped for a single sign. Every sign of code. It is the only layer that changes with the layout.",
             ],
             ["Settings", "Hold <kbd>Backspace</kbd>, then <kbd>AltGr</kbd>. Layout, computer, lights, sound."],
         ],

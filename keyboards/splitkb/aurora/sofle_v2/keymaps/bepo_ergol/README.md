@@ -42,12 +42,14 @@ For Alt + Tab: Alt under the right thumb (fourth key), Tab under the left one.
 | left, fourth key | Shift for the next letter | Shift |
 | left, large key | Backspace | Navigation layer |
 | right, large key | Space | Space |
-| right, second key | – | AltGr |
+| right, second key | AltGr for the next character | AltGr |
 | right, third key | Enter | Numbers layer |
 
 - To repeat Backspace: tap it, then hold it at once. To repeat Enter, tap it again.
 - A tapped Shift is for the next letter only. A second tap or Escape cancels it, and it is forgotten after
   two seconds.
+- AltGr may be tapped in the same way: tap it, then Space, for `_`. The right thumb never has to press both at once.
+  A second tap cancels it, and so does any key that types no character.
 - A tapped Shift, then Space, gives an ordinary space. Hold Shift to get a no-break space.
 - The encoders: the left one turns the volume and mutes when pressed, the right one turns the pages and gives Enter
   when pressed.

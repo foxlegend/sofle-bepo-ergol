@@ -82,7 +82,7 @@ you turn on [Unicode input](keyboards/splitkb/aurora/sofle_v2/keymaps/bepo_ergol
 |---|---|---|
 | Navigation | hold Backspace | [see](docs/images/en/navigation.png) |
 | Numbers | hold Enter | [see](docs/images/en/numbers.png) |
-| Symbols | hold AltGr | [bépo](docs/images/en/bepo-altgr.png), [Ergo-L](docs/images/en/ergol-altgr.png) |
+| Symbols | hold AltGr, or tap it for one sign | [bépo](docs/images/en/bepo-altgr.png), [Ergo-L](docs/images/en/ergol-altgr.png) |
 | Accents of Ergo-L | tap ★ | [see](docs/images/en/ergol-star.png) |
 | Settings | hold Backspace, then AltGr | [see](docs/images/en/settings.png) |
 

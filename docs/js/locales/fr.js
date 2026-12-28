@@ -205,7 +205,7 @@ export const FRENCH = withNoBreakSpaces({
             ],
             signs: [
                 "Symboles",
-                "<b>AltGr</b> est au pouce droit. <b>{ }</b> sur Y et X, <b>[ ] &lt; &gt;</b> sur la rangée du haut, <b>_</b> sur Espace.",
+                "<b>AltGr</b> est au pouce droit. <b>{ }</b> sur Y et X, <b>[ ] &lt; &gt;</b> sur la rangée du haut. Pour <b>_</b>, <b>tapez</b> AltGr, puis Espace.",
             ],
             digits: [
                 "Chiffres",
@@ -274,7 +274,7 @@ export const FRENCH = withNoBreakSpaces({
             ],
             deleting: [
                 "Effacer",
-                "Tout est sous l’auriculaire droit : <b>Suppr</b> en haut, <b>Retour arrière</b> au repos, <b>effacer le mot</b> en bas.",
+                "Tout est sous l’auriculaire droit : <b>Suppr</b> en haut, <b>effacer le mot</b> au repos, <b>Retour arrière</b> en bas.",
             ],
             selecting: [
                 "Sélection",
@@ -298,7 +298,7 @@ export const FRENCH = withNoBreakSpaces({
             ],
             brackets: [
                 "Crochets",
-                "<b>Tenez AltGr</b> du pouce droit. Commencez par les paires, elles reviennent partout dans le code.",
+                "<b>Tenez AltGr</b> du pouce droit, ou tapez-la pour un seul signe. Commencez par les paires, elles reviennent partout dans le code.",
             ],
             otherSigns: ["Autres signes", "Le reste de la couche <b>AltGr</b>, mêlé aux signes directs."],
             settings: [
@@ -332,7 +332,7 @@ export const FRENCH = withNoBreakSpaces({
         changes: [
             [
                 "Les pouces travaillent",
-                "À gauche : <kbd>Tab</kbd>, <kbd>Maj</kbd> et <kbd>Retour arrière</kbd>. À droite : <kbd>Espace</kbd>, <kbd>AltGr</kbd> et <kbd>Entrée</kbd>. Maj peut être tapée puis relâchée : elle s’applique à la lettre suivante.",
+                "À gauche : <kbd>Tab</kbd>, <kbd>Maj</kbd> et <kbd>Retour arrière</kbd>. À droite : <kbd>Espace</kbd>, <kbd>AltGr</kbd> et <kbd>Entrée</kbd>. Maj et AltGr peuvent être tapées puis relâchées : elles s’appliquent à la touche suivante.",
             ],
             [
                 "W et % ont déménagé",
@@ -407,7 +407,7 @@ export const FRENCH = withNoBreakSpaces({
             ["Chiffres", "Pouce droit sur <kbd>Entrée</kbd>, tenu. Pavé numérique sous la main gauche."],
             [
                 "AltGr",
-                "Pouce droit sur <kbd>AltGr</kbd>, tenu. Tous les signes du code. C’est la seule couche qui change avec la disposition.",
+                "Pouce droit sur <kbd>AltGr</kbd>, tenue, ou tapée pour un seul signe. Tous les signes du code. C’est la seule couche qui change avec la disposition.",
             ],
             [
                 "Réglages",

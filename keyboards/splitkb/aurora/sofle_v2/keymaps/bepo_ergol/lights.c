@@ -183,6 +183,13 @@ static void draw_keys(uint8_t first_led, uint8_t end_led, const keyboard_status_
     }
 }
 
+void lights_init(void) {
+    if (rgb_matrix_config.mode > RGB_MATRIX_NONE && rgb_matrix_config.mode < RGB_MATRIX_EFFECT_MAX) return;
+    // Not rgb_matrix_mode(), which does nothing while the lights are switched off.
+    rgb_matrix_config.mode = RGB_MATRIX_DEFAULT_MODE;
+    eeconfig_force_flush_rgb_matrix();
+}
+
 void lights_draw(uint8_t first_led, uint8_t end_led) {
     const keyboard_status_t *status = current_status();
     if (!status->help_colors) {

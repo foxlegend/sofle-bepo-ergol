@@ -14,6 +14,7 @@ from .support.typist import (
     ESCAPE,
     NAVIGATION,
     NUMBERS,
+    SPACE,
     THUMB_SHIFT,
     Layout,
     Typist,
@@ -35,6 +36,8 @@ class ThumbKeysTest(TypingTestCase):
         user = Typist(Layout.BEPO)
         shift = user.tap(THUMB_SHIFT)
         seven, four = (tap(find_key("NUMBERS", f"FIXED('{digit}')")) for digit in "74")
+        altgr = user.tap(ALTGR)
+        rolled_altgr = user.press(ALTGR) + user.press(SPACE) + user.release(ALTGR) + user.release(SPACE)
         rolled_shift = user.press(THUMB_SHIFT) + user.press("e") + user.release(THUMB_SHIFT) + user.release("e")
         cases = {
             "Shift, a, a": (shift + user.tap("a") * 2, "Aa"),
@@ -48,6 +51,18 @@ class ThumbKeysTest(TypingTestCase):
             "digits, at once": (user.press(NUMBERS) + seven + four + user.release(NUMBERS) + user.tap("e"), "74e"),
             "Enter, then digits": (user.tap(NUMBERS) + user.hold(NUMBERS, seven), "\n7"),
             "AltGr = and =": (user.press(ALTGR) + user.tap("=") + user.release(ALTGR) + user.tap("="), "%="),
+            "AltGr tapped, Space, Space": (altgr + user.tap(SPACE) * 2, "_ "),
+            "AltGr tapped, b, b": (altgr + user.tap("b") * 2, "|b"),
+            "AltGr tapped twice": (altgr * 2 + user.tap("b"), "b"),
+            "AltGr tapped three times": (altgr * 3 + user.tap("b"), "|"),
+            "AltGr rolled into Space": (rolled_altgr + user.tap(SPACE), "_ "),
+            "AltGr forgotten": (altgr + FORGOTTEN + user.tap("b"), "b"),
+            "AltGr held for nothing": (user.hold(ALTGR, "") + user.tap("b"), "b"),
+            "AltGr, then Enter": (altgr + user.tap(NUMBERS) + user.tap("b"), "\nb"),
+            "AltGr, then a digit": (altgr + user.hold(NUMBERS, seven) + user.tap("b"), "7b"),
+            "Shift, AltGr, è, è": (shift + altgr + user.tap("è") * 2, "`è"),
+            "AltGr, Shift, è, è": (altgr + shift + user.tap("è") * 2, "`è"),
+            "AltGr tapped for an accent": (altgr + user.tap("i") + user.tap("e"), "ë"),
         }
         for host in Host:
             self.assert_typed(host, Layout.BEPO, {name: (s + PAUSE, text) for name, (s, text) in cases.items()})

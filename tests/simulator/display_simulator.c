@@ -14,7 +14,8 @@
 //   O byte...                  the 512 bytes of the screen, all 0 when it is off
 //
 // Environment: RIGHT_HALF simulates the right half, NO_USB the half without the cable. With
-// UNPLUGGED, the other half never answers. The number of exchanges goes to the standard error.
+// UNPLUGGED, the other half never answers. SAVED_EFFECT is the number of the RGB effect found in
+// memory at start-up. The number of exchanges goes to the standard error.
 //
 // Compiled with -DBENCHMARK, it measures the time taken by a picture instead.
 #include <stdio.h>
@@ -38,6 +39,8 @@ void advance_time(uint32_t ms);
 // ---------------------------------------------------------------------------------------------
 // Fake hardware
 // ---------------------------------------------------------------------------------------------
+
+rgb_config_t rgb_matrix_config = {.enable = 1, .mode = RGB_MATRIX_DEFAULT_MODE};
 
 static matrix_row_t     switches[MATRIX_ROWS];
 static uint8_t          led_colors[RGB_MATRIX_LED_COUNT][3];
@@ -167,12 +170,22 @@ static void receive_layout(typing_layout_t layout) {
     status_receiver(sizeof(status), &status, 0, NULL);
 }
 
+#ifdef RGB_MATRIX_ENABLE
+/** Draws the LEDs in batches, like QMK, which stops after the first one if it lacks the effect. */
+static void draw_lights(void) {
+    const bool effect_exists = rgb_matrix_config.mode < RGB_MATRIX_EFFECT_MAX;
+    for (int first = 0; first < RGB_MATRIX_LED_COUNT; first += RGB_MATRIX_LED_PROCESS_LIMIT) {
+        rgb_matrix_indicators_advanced_user(first, MIN(first + RGB_MATRIX_LED_PROCESS_LIMIT, RGB_MATRIX_LED_COUNT));
+        if (!effect_exists) return;
+    }
+}
+#endif
+
 /** Prints the LEDs and the screen. */
 static void print_snapshot(const char *name) {
     housekeeping_task_user();
 #ifdef RGB_MATRIX_ENABLE
-    rgb_matrix_indicators_advanced_user(0, RGB_MATRIX_LED_COUNT / 2);
-    rgb_matrix_indicators_advanced_user(RGB_MATRIX_LED_COUNT / 2, RGB_MATRIX_LED_COUNT);
+    draw_lights();
 #endif
 
     printf("S %s", name);
@@ -224,6 +237,7 @@ int main(void) {
     host_set_driver(&usb_driver);
     layer_state_set(0);
     default_layer_set(1);
+    if (getenv("SAVED_EFFECT")) rgb_matrix_config.mode = atoi(getenv("SAVED_EFFECT"));
     keyboard_post_init_user();
 
 #ifdef BENCHMARK

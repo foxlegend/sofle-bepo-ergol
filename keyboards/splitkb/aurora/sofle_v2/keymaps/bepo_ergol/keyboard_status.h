@@ -16,7 +16,7 @@ typedef struct __attribute__((packed)) {
     uint8_t     help_colors : 1;
     uint8_t     pinned_sheet : 1;
     uint8_t     caps_lock : 1;
-    uint8_t     altgr : 1;       // AltGr is held
+    uint8_t     altgr : 1;       // AltGr is held, or was tapped
     uint8_t     host_system : 2; // host_system_t
     uint8_t     mods;            // modifiers held, or waiting for the next key (one-shot)
     character_t pending_accent;  // dead key or DEAD_STAR waiting for a letter, or NO_CHARACTER

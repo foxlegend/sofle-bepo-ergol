@@ -123,7 +123,7 @@ logiciels les ignorent, comme Firefox. Pour macOS et Linux, voir le
 |---|---|---|
 | Navigation | tenir Retour arrière | [voir](docs/images/fr/navigation.png) |
 | Chiffres | tenir Entrée | [voir](docs/images/fr/numbers.png) |
-| Symboles | tenir AltGr | [bépo](docs/images/fr/bepo-altgr.png), [Ergo-L](docs/images/fr/ergol-altgr.png) |
+| Symboles | tenir AltGr, ou la taper pour un seul signe | [bépo](docs/images/fr/bepo-altgr.png), [Ergo-L](docs/images/fr/ergol-altgr.png) |
 | Accents d'Ergo-L | taper ★ | [voir](docs/images/fr/ergol-star.png) |
 | Réglages | tenir Retour arrière, puis AltGr | [voir](docs/images/fr/settings.png) |
 

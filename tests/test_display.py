@@ -69,6 +69,14 @@ class LayoutWaveTest(unittest.TestCase):
         self.assertNotEqual(banner, sheet)
 
 
+class SavedEffectTest(unittest.TestCase):
+    """The memory of the keyboard may come from another firmware, with other RGB effects."""
+
+    def test_unknown_effect(self):
+        """Every LED lights up all the same, not only the first batch."""
+        self.assertEqual(colors(snapshots(SHOOT, SAVED_EFFECT=40)), colors(snapshots(SHOOT)))
+
+
 class CheatSheetTest(unittest.TestCase):
     """The sheet only comes when it helps."""
 
@@ -91,6 +99,13 @@ class CheatSheetTest(unittest.TestCase):
         """The lights tell that Shift is waiting for a letter."""
         before, after = snapshots(wait(3000) + SHOOT + USER.tap(THUMB_SHIFT) + wait(200) + SHOOT)
         self.assertNotEqual(before.leds, after.leds)
+
+    def test_tapped_altgr_lights_up(self):
+        """The lights tell that AltGr is waiting for a character, then that it is over."""
+        script = wait(3000) + SHOOT + USER.tap(ALTGR) + wait(200) + SHOOT + wait(5000) + SHOOT
+        before, waiting, after = snapshots(script)
+        self.assertNotEqual(before.leds, waiting.leds)
+        self.assertEqual(before.leds, after.leds)
 
 
 class RestTest(unittest.TestCase):

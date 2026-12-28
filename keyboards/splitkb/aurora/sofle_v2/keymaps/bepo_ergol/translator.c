@@ -8,6 +8,7 @@
 #include "editing_keys.h"
 #include "layouts.h"
 #include "setting_keys.h"
+#include "thumb_altgr.h"
 #include "thumb_shift.h"
 
 /** Modifiers that make a shortcut. AltGr is not one of them: it selects a level. */
@@ -15,7 +16,6 @@
 
 /** What the translator remembers between two key events. */
 static struct {
-    bool        altgr_held;
     bool        caps_lock;
     bool        star_pending;                     // ★ was just typed
     character_t pending_dead_key;                 // accent waiting for a letter. Can coexist with ★: ¯ ★ z = ǣ
@@ -44,6 +44,7 @@ typedef struct {
 static void reset_typing(void) {
     clear_keyboard();
     auto_repeat_stop();
+    thumb_altgr_reset();
     memset(&state, 0, sizeof(state));
 }
 
@@ -69,6 +70,7 @@ void translator_init(void) {
 
 void translator_task(void) {
     auto_repeat_task();
+    thumb_altgr_task();
 }
 
 void translator_set_host(host_t host) {
@@ -219,8 +221,9 @@ static void type_text(key_index_t key, character_t c, active_mods_t mods) {
 /** Handles the press of a key that types a character. */
 static void press_character_key(key_index_t key, active_mods_t mods) {
     const typing_layout_t layout      = user_settings()->layout;
-    const bool            altgr       = state.altgr_held || (mods.active & MOD_BIT(KC_RALT));
+    const bool            altgr       = thumb_altgr_is_active() || (mods.active & MOD_BIT(KC_RALT));
     const bool            is_shortcut = mods.active & SHORTCUT_MODS;
+    thumb_altgr_clear_tap();
 
     if (is_shortcut && !altgr && type_digit_shortcut(key, mods)) return;
 
@@ -249,13 +252,14 @@ static void release_character_key(key_index_t key) {
 }
 
 /**
- * Lets keys such as Enter, arrows or F1 through, dropping any pending accent.
+ * Lets keys such as Enter, arrows or F1 through, dropping any pending accent and a tapped AltGr.
  *
  * @return false when the key only cancelled the accent (Backspace, Escape)
  */
 static bool process_other_key(uint8_t keycode, bool pressed) {
-    const bool accent_pending = state.pending_dead_key || state.star_pending;
-    if (!pressed || !accent_pending || IS_MODIFIER_KEYCODE(keycode)) return true;
+    if (!pressed || IS_MODIFIER_KEYCODE(keycode)) return true;
+    thumb_altgr_clear_tap();
+    if (!state.pending_dead_key && !state.star_pending) return true;
 
     state.pending_dead_key = NO_CHARACTER;
     state.star_pending     = false;
@@ -320,10 +324,7 @@ static bool process_layout_key(uint16_t keycode, keyrecord_t *record) {
     if (!typed.is_typed) return true;
 
     // AltGr and Caps Lock are kept from the computer: they act on our layout, not on its own.
-    if (typed.keycode == KC_RALT) {
-        state.altgr_held = pressed;
-        return false;
-    }
+    if (typed.keycode == KC_RALT) return false; // see thumb_altgr.c
     if (typed.keycode == KC_CAPS) {
         if (pressed) state.caps_lock = !state.caps_lock;
         return false;
@@ -345,7 +346,11 @@ static bool process_layout_key(uint16_t keycode, keyrecord_t *record) {
 bool translator_process_record(uint16_t keycode, keyrecord_t *record) {
     const bool pressed = record->event.pressed;
     if (pressed) auto_repeat_stop(); // any other key interrupts the repetition
+    thumb_altgr_process(keycode, record);
     if (!thumb_shift_process(keycode, record)) return false;
+
+    const bool is_fixed_key = IS_SETTING_KEY(keycode) || IS_CTRL_LETTER(keycode) || IS_EDITING_KEY(keycode) || IS_FIXED_CHARACTER(keycode);
+    if (pressed && is_fixed_key) thumb_altgr_clear_tap(); // AltGr changes nothing there
 
     if (IS_SETTING_KEY(keycode)) {
         if (pressed) setting_key_apply(keycode);
@@ -379,7 +384,7 @@ keyboard_status_t translator_status(void) {
     status.help_colors    = settings->help_colors;
     status.pinned_sheet   = settings->pinned_sheet;
     status.caps_lock      = state.caps_lock;
-    status.altgr          = state.altgr_held || (mods & MOD_BIT(KC_RALT));
+    status.altgr          = thumb_altgr_is_active() || (mods & MOD_BIT(KC_RALT));
     status.mods           = mods;
     status.pending_accent = state.star_pending ? DEAD_STAR : state.pending_dead_key;
     return status;

@@ -26,7 +26,7 @@ A key press goes through these modules, from top to bottom:
 |---|---|
 | `keymap.c` | what sits on each key, and the hooks QMK calls |
 | `translator.c` | turns key presses into characters: levels, accents, shortcuts |
-| `thumb_shift.c`, `custom_keycodes.c` | the tapped Shift, and our own keycodes |
+| `thumb_shift.c`, `thumb_altgr.c`, `custom_keycodes.c` | the tapped Shift and AltGr, and our own keycodes |
 | `layouts.c`, `dead_keys.c` | the characters of bépo and Ergo-L, and what accents give |
 | `typing_method.c`, `replacements.c` | chooses how to produce a character on the computer |
 | `character_sender.c` | presses the keys that produce it |

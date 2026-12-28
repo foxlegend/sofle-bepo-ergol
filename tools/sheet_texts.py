@@ -62,7 +62,7 @@ KEY_NOTES = {
                 ],
             ),
             (
-                "For code, hold AltGr",
+                "For code, hold or tap AltGr",
                 [
                     "*{ }* on Y and X, *[ ]* on ( and )",
                     "*< >* on « and », *|* on B, *&* on P",
@@ -84,7 +84,7 @@ KEY_NOTES = {
                 ],
             ),
             (
-                "For code, hold AltGr",
+                "For code, hold or tap AltGr",
                 [
                     "*( )* on S E, under the fingers",
                     "*{ }* on A N, on both sides",
@@ -120,7 +120,7 @@ KEY_NOTES = {
                 ],
             ),
             (
-                "Pour le code, tenir AltGr",
+                "Pour le code, tenir ou taper AltGr",
                 [
                     "*{ }* sur Y et X, *[ ]* sur ( et )",
                     "*< >* sur « et », *|* sur B, *&* sur P",
@@ -142,7 +142,7 @@ KEY_NOTES = {
                 ],
             ),
             (
-                "Pour le code, tenir AltGr",
+                "Pour le code, tenir ou taper AltGr",
                 [
                     "*( )* sur S E, au repos",
                     "*{ }* sur A N, de part et d’autre",

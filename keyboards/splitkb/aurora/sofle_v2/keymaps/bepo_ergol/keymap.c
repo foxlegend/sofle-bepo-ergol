@@ -65,8 +65,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [LAYER_NAVIGATION] = LAYOUT(
         KC_ESC,  KC_F1,   KC_F2,            KC_F3,   KC_F4,   KC_F5,                     KC_F6,              KC_F7,      KC_F8,   KC_F9,      KC_F10,     KC_F11,
         KC_TAB,  XXXXXXX, FIX_E_CIRCUMFLEX, XXXXXXX, XXXXXXX, KC_CAPS,                   KC_PGUP,            LINE_START, KC_UP,   LINE_END,   KC_DEL,     KC_F12,
-        _______, KC_LGUI, KC_LALT,          KC_LCTL, KC_LSFT, XXXXXXX,                   KC_PGDN,            KC_LEFT,    KC_DOWN, KC_RGHT,    KC_BSPC,    KC_INS,
-        _______, UNDO,    CUT,              COPY,    PASTE,   XXXXXXX, _______, _______, SCREENSHOT,         WORD_LEFT,  KC_APP,  WORD_RIGHT, ERASE_WORD, XXXXXXX,
+        _______, KC_LGUI, KC_LALT,          KC_LCTL, KC_LSFT, XXXXXXX,                   KC_PGDN,            KC_LEFT,    KC_DOWN, KC_RGHT,    ERASE_WORD, KC_INS,
+        _______, UNDO,    CUT,              COPY,    PASTE,   XXXXXXX, _______, _______, SCREENSHOT,         WORD_LEFT,  KC_APP,  WORD_RIGHT, KC_BSPC,    XXXXXXX,
                           _______,          _______, _______, _______, _______, _______, MO(LAYER_SETTINGS), KC_ENT,     _______, _______
     ),
     // Hold Enter. Number pad under the left hand; typography on the bottom right.
@@ -130,10 +130,23 @@ bool is_flow_tap_key(uint16_t keycode) {
 // QMK hooks: each one only hands over to a module
 // ---------------------------------------------------------------------------------------------
 
+#if defined(POWER_LED_OFF) && defined(CONVERT_TO_LIATRIS)
+#    define LIATRIS_POWER_LED 24 // GPIO of the RP2040, lit when low
+
+/** Called first of all, before the lights and screens start. */
+void keyboard_pre_init_user(void) {
+    gpio_set_pin_output(LIATRIS_POWER_LED);
+    gpio_write_pin_high(LIATRIS_POWER_LED);
+}
+#endif
+
 /** Called once at start-up. */
 void keyboard_post_init_user(void) {
     translator_init();
     status_sync_init();
+#ifdef RGB_MATRIX_ENABLE
+    lights_init();
+#endif
 }
 
 /** Called for every key event. Add your own macros after the translator. */
